@@ -1,80 +1,55 @@
-import { useState, useEffect, useRef } from "react";
-import { motion, useSpring, useMotionValue } from "framer-motion";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, useSpring, useMotionValue, AnimatePresence } from "framer-motion";
 
-type CursorState = "default" | "hover" | "click";
-
-const ROTATE_TEXT = "EXPLORE • FLOWKIT • EXPLORE • FLOWKIT • ";
-
-function RotatingText({ visible }: { visible: boolean }) {
-  const chars = ROTATE_TEXT.split("");
-  const radius = 28;
-  const total = chars.length;
-
-  return (
-    <motion.div
-      className="absolute inset-0 flex items-center justify-center"
-      initial={{ opacity: 0, rotate: 0 }}
-      animate={{
-        opacity: visible ? 1 : 0,
-        rotate: visible ? 360 : 0,
-      }}
-      transition={{
-        opacity: { duration: 0.2 },
-        rotate: { duration: 8, repeat: Infinity, ease: "linear" },
-      }}
-      style={{ width: 80, height: 80 }}
-    >
-      <svg width={80} height={80} viewBox="0 0 80 80">
-        {chars.map((char, i) => {
-          const angle = (i / total) * 2 * Math.PI - Math.PI / 2;
-          const x = 40 + radius * Math.cos(angle);
-          const y = 40 + radius * Math.sin(angle);
-          const rotate = (i / total) * 360;
-          return (
-            <text
-              key={i}
-              x={x}
-              y={y}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize="6.5"
-              fontWeight="600"
-              letterSpacing="0"
-              fill="hsl(38 92% 50%)"
-              transform={`rotate(${rotate}, ${x}, ${y})`}
-              style={{ fontFamily: "inherit" }}
-            >
-              {char}
-            </text>
-          );
-        })}
-      </svg>
-    </motion.div>
-  );
+interface TrailDot {
+  id: number;
+  x: number;
+  y: number;
 }
 
+const TRAIL_LENGTH = 10;
+let trailId = 0;
+
 export function CustomCursor() {
-  const [state, setState] = useState<CursorState>("default");
   const [visible, setVisible] = useState(false);
+  const [isHover, setIsHover] = useState(false);
+  const [isClick, setIsClick] = useState(false);
+  const [trail, setTrail] = useState<TrailDot[]>([]);
+  const frameRef = useRef<number>(0);
+  const posRef = useRef({ x: -200, y: -200 });
 
   const rawX = useMotionValue(-200);
   const rawY = useMotionValue(-200);
 
-  // Spotlight circle — loose, dreamy lag
-  const spotX = useSpring(rawX, { stiffness: 90, damping: 18, mass: 1 });
-  const spotY = useSpring(rawY, { stiffness: 90, damping: 18, mass: 1 });
+  const cursorX = useSpring(rawX, { stiffness: 600, damping: 35, mass: 0.3 });
+  const cursorY = useSpring(rawY, { stiffness: 600, damping: 35, mass: 0.3 });
 
-  // Crosshair dot — tight, precise
-  const dotX = useSpring(rawX, { stiffness: 800, damping: 38, mass: 0.25 });
-  const dotY = useSpring(rawY, { stiffness: 800, damping: 38, mass: 0.25 });
+  const addTrailDot = useCallback((x: number, y: number) => {
+    setTrail((prev) => {
+      const next = [...prev, { id: trailId++, x, y }];
+      return next.slice(-TRAIL_LENGTH);
+    });
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
 
+    let lastTrailX = -999;
+    let lastTrailY = -999;
+
     const onMove = (e: MouseEvent) => {
-      rawX.set(e.clientX);
-      rawY.set(e.clientY);
+      const { clientX: x, clientY: y } = e;
+      rawX.set(x);
+      rawY.set(y);
+      posRef.current = { x, y };
       if (!visible) setVisible(true);
+
+      const dist = Math.hypot(x - lastTrailX, y - lastTrailY);
+      if (dist > 12) {
+        addTrailDot(x, y);
+        lastTrailX = x;
+        lastTrailY = y;
+      }
     };
 
     const onOver = (e: MouseEvent) => {
@@ -87,11 +62,11 @@ export function CustomCursor() {
         el.closest("a") ||
         el.closest("button") ||
         el.closest("[role='button']");
-      setState(interactive ? "hover" : "default");
+      setIsHover(!!interactive);
     };
 
-    const onDown = () => setState("click");
-    const onUp = () => setState((s) => (s === "click" ? "default" : s));
+    const onDown = () => setIsClick(true);
+    const onUp = () => setIsClick(false);
     const onLeave = () => setVisible(false);
     const onEnter = () => setVisible(true);
 
@@ -109,75 +84,82 @@ export function CustomCursor() {
       window.removeEventListener("mouseup", onUp);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.documentElement.removeEventListener("mouseenter", onEnter);
+      cancelAnimationFrame(frameRef.current);
     };
-  }, [visible, rawX, rawY]);
+  }, [visible, rawX, rawY, addTrailDot]);
 
   if (!visible) return null;
 
-  const isHover = state === "hover";
-  const isClick = state === "click";
-
   return (
     <>
-      {/* Spotlight blob — large, soft, trailing */}
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9998]"
-        style={{
-          x: spotX,
-          y: spotY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-      >
-        <motion.div
-          animate={{
-            width: isHover ? 80 : isClick ? 48 : 56,
-            height: isHover ? 80 : isClick ? 48 : 56,
-            opacity: isClick ? 0.55 : 0.12,
-          }}
-          transition={{ type: "spring", stiffness: 200, damping: 22 }}
-          style={{
-            borderRadius: "50%",
-            background: isHover
-              ? "radial-gradient(circle, hsl(38 92% 50%), transparent 70%)"
-              : "radial-gradient(circle, hsl(262 83% 70%), transparent 70%)",
-          }}
-        />
-        {/* Rotating text ring — appears on hover */}
-        <div
-          className="absolute"
-          style={{
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-          }}
-        >
-          <RotatingText visible={isHover} />
-        </div>
-      </motion.div>
+      {/* Comet trail */}
+      {trail.map((dot, i) => {
+        const progress = (i + 1) / trail.length;
+        const size = 3 + progress * 5;
+        const opacity = progress * 0.55;
+        const hue = isHover
+          ? `hsl(38 92% ${50 + progress * 20}%)`
+          : `hsl(${262 - i * 4} 83% ${60 + progress * 20}%)`;
 
-      {/* Precise crosshair dot */}
+        return (
+          <motion.div
+            key={dot.id}
+            className="fixed top-0 left-0 pointer-events-none z-[9997] rounded-full"
+            initial={{ opacity: opacity * 0.5, scale: 0.5 }}
+            animate={{ opacity, scale: 1 }}
+            exit={{ opacity: 0, scale: 0 }}
+            style={{
+              x: dot.x - size / 2,
+              y: dot.y - size / 2,
+              width: size,
+              height: size,
+              background: hue,
+              filter: `blur(${(1 - progress) * 2}px)`,
+            }}
+            transition={{ duration: 0.4 }}
+          />
+        );
+      })}
+
+      {/* Main cursor — sharp diamond/circle */}
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[9999]"
         style={{
-          x: dotX,
-          y: dotY,
+          x: cursorX,
+          y: cursorY,
           translateX: "-50%",
           translateY: "-50%",
         }}
       >
         <motion.div
           animate={{
-            width: isHover ? 4 : isClick ? 8 : 4,
-            height: isHover ? 4 : isClick ? 8 : 4,
-            opacity: isHover ? 0 : 1,
-            backgroundColor: isClick
-              ? "hsl(38 92% 60%)"
-              : "hsl(0 0% 100%)",
+            rotate: isClick ? 45 : isHover ? 45 : 0,
+            scale: isClick ? 0.7 : isHover ? 1.4 : 1,
           }}
-          transition={{ type: "spring", stiffness: 500, damping: 28 }}
-          style={{ borderRadius: "50%" }}
-        />
+          transition={{ type: "spring", stiffness: 400, damping: 22 }}
+          style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}
+        >
+          {/* Diamond shape */}
+          <motion.div
+            animate={{
+              width: isHover ? 18 : 14,
+              height: isHover ? 18 : 14,
+              background: isHover
+                ? "hsl(38 92% 55%)"
+                : isClick
+                ? "hsl(262 83% 80%)"
+                : "hsl(0 0% 100%)",
+              boxShadow: isHover
+                ? "0 0 16px 4px hsl(38 92% 50% / 0.7)"
+                : "0 0 10px 2px hsl(262 83% 70% / 0.5)",
+            }}
+            transition={{ type: "spring", stiffness: 350, damping: 24 }}
+            style={{
+              borderRadius: "3px",
+              transform: "rotate(45deg)",
+            }}
+          />
+        </motion.div>
       </motion.div>
     </>
   );
