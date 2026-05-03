@@ -16,6 +16,8 @@ tags:
     description: Email waitlist
   - name: orders
     description: Order management
+  - name: admin
+    description: Admin dashboard
 paths:
   /healthz:
     get:

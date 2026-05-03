@@ -8,6 +8,7 @@ import { WaitlistProvider } from "@/context/waitlist-context";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import NotFound from "@/pages/not-found";
 import LandingPage from "@/pages/LandingPage";
+import AdminPage from "@/pages/AdminPage";
 
 const queryClient = new QueryClient();
 
@@ -15,6 +16,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
   );

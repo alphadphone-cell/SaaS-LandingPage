@@ -3,6 +3,7 @@ import healthRouter from "./health";
 import productsRouter from "./products";
 import waitlistRouter from "./waitlist";
 import ordersRouter from "./orders";
+import adminRouter from "./admin";
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
@@ -11,6 +12,7 @@ router.use(healthRouter);
 router.use(productsRouter);
 router.use(waitlistRouter);
 router.use(ordersRouter);
+router.use(adminRouter);
 
 router.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
   logger.error(err, "Unhandled error");
