@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 
 export function Pricing() {
   const [isBundle, setIsBundle] = useState(true);
@@ -66,9 +67,11 @@ export function Pricing() {
                     <span className="text-sm font-medium text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded ml-2">Save 30%</span>
                   </div>
                   
-                  <Button className="w-full h-14 text-lg rounded-xl glow-effect bg-primary hover:bg-primary/90 text-white mb-4">
-                    Get The Bundle
-                  </Button>
+                  <MagneticButton strength={20} radius={90} className="w-full">
+                    <Button className="w-full h-14 text-lg rounded-xl glow-effect bg-primary hover:bg-primary/90 text-white mb-4">
+                      Get The Bundle
+                    </Button>
+                  </MagneticButton>
                   <p className="text-xs text-center text-muted-foreground">Secure payment via Stripe. Lifetime access.</p>
                 </div>
                 

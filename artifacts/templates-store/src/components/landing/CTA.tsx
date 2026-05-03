@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Lock, ShieldCheck, Download } from "lucide-react";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 
 export function CTA() {
   return (
@@ -80,21 +81,25 @@ export function CTA() {
               transition={{ duration: 0.5, delay: 0.25 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10"
             >
-              <Button
-                size="lg"
-                className="w-full sm:w-auto h-14 px-10 text-lg rounded-full glow-effect bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
-              >
-                Get The Bundle — $99
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-              <Button
-                size="lg"
-                variant="ghost"
-                className="w-full sm:w-auto h-14 px-8 text-base rounded-full hover:bg-muted/60"
-                onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
-              >
-                Browse Templates
-              </Button>
+              <MagneticButton strength={26} radius={100}>
+                <Button
+                  size="lg"
+                  className="w-full sm:w-auto h-14 px-10 text-lg rounded-full glow-effect bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
+                >
+                  Get The Bundle — $99
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </MagneticButton>
+              <MagneticButton strength={14}>
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  className="w-full sm:w-auto h-14 px-8 text-base rounded-full hover:bg-muted/60"
+                  onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
+                >
+                  Browse Templates
+                </Button>
+              </MagneticButton>
             </motion.div>
 
             {/* Trust badges */}

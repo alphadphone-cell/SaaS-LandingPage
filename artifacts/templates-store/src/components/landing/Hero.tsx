@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Layout, Calendar, Bell, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollScene3D } from "@/components/landing/ScrollScene3D";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 
 export function Hero() {
   const scrollProgress = useRef(0);
@@ -94,22 +95,26 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            <Button
-              size="lg"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full glow-effect bg-primary text-primary-foreground hover:bg-primary/90 transition-all font-semibold"
-              onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
-            >
-              Explore Templates
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-border/50 hover:bg-muted/50 transition-all glass-panel font-medium"
-              onClick={() => document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" })}
-            >
-              View Bundle Pricing
-            </Button>
+            <MagneticButton strength={22}>
+              <Button
+                size="lg"
+                className="w-full sm:w-auto h-14 px-8 text-base rounded-full glow-effect bg-primary text-primary-foreground hover:bg-primary/90 transition-all font-semibold"
+                onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                Explore Templates
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </MagneticButton>
+            <MagneticButton strength={16}>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-border/50 hover:bg-muted/50 transition-all glass-panel font-medium"
+                onClick={() => document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                View Bundle Pricing
+              </Button>
+            </MagneticButton>
           </motion.div>
 
           {/* Social proof */}
