@@ -39,6 +39,52 @@ float blob(vec2 uv, vec2 center, float sharpness) {
   return exp(-dot(d, d) * sharpness);
 }
 
+// ── floating dust mote layer ───────────────────────────────────────────────
+// gridSize  : cells per unit (higher = more particles, smaller)
+// driftSpeed: how fast particles drift upward over time
+// scrollDrift: extra upward push per scroll unit (parallax depth cue)
+// Returns a soft glow value [0..1] for this layer.
+float dustLayer(vec2 uv, float gridSize, float driftSpeed, float scrollDrift,
+                float t, float s) {
+  // Tile UV space into a grid
+  vec2 gUV  = uv * gridSize;
+  vec2 cell = floor(gUV);
+  vec2 fCell = fract(gUV);
+
+  float result = 0.0;
+
+  // Sample the 3×3 neighbourhood so blobs near cell edges aren't clipped
+  for (int dy = -1; dy <= 1; dy++) {
+    for (int dx = -1; dx <= 1; dx++) {
+      vec2 nc = cell + vec2(float(dx), float(dy));
+
+      // Per-particle random values derived from cell id
+      float rx     = hash(nc + vec2(1.3, 7.2));
+      float ry     = hash(nc + vec2(9.1, 2.7));
+      float rPhase = hash(nc + vec2(4.6, 1.8));
+      float rSize  = hash(nc + vec2(2.3, 5.9));
+
+      // x stays fixed in cell; y drifts upward, wrapping with fract
+      float px = rx;
+      float py = fract(ry - t * driftSpeed - s * scrollDrift);
+
+      // Distance from fragment to particle centre (in cell space)
+      vec2  diff = fCell - vec2(float(dx) + px, float(dy) + py);
+      float dist = length(diff);
+
+      // Soft circular footprint — size varies per particle
+      float radius = 0.04 + rSize * 0.06;
+      float spot   = smoothstep(radius, 0.0, dist);
+
+      // Per-particle twinkle (slow sinusoidal pulse)
+      float twinkle = 0.55 + 0.45 * sin(t * 1.8 * (0.5 + rPhase) + rPhase * 6.283);
+
+      result += spot * twinkle;
+    }
+  }
+  return clamp(result, 0.0, 1.0);
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
   float t  = u_time * 0.07;
@@ -129,7 +175,31 @@ void main() {
   lightCol += (n1 - 0.5) * 0.010;                        // gentle grain
   // Vignette for light: pull edges toward pure white
   lightCol = mix(vec3(0.997, 0.994, 1.000), lightCol, vig * 0.80 + 0.20);
-  lightCol  = clamp(lightCol, 0.0, 1.0);
+
+  // ── LIGHT MODE PARTICLES — three-layer parallax dust motes ───────────
+  // u_time is passed directly (unscaled) so drift feels natural ~6-8s/cell.
+  // All three layers are weighted by (1.0 - u_dark) so they fade to zero
+  // as the theme animates toward dark mode.
+  float lightW = 1.0 - u_dark;
+  if (lightW > 0.001) {
+    // Layer A — close: large soft spots, fastest upward drift & scroll push
+    float dustA = dustLayer(uv, 7.0, 0.020, 0.22, u_time, s);
+    // Layer B — mid: medium spots, moderate drift
+    float dustB = dustLayer(uv, 13.0, 0.011, 0.12, u_time, s);
+    // Layer C — far: tiny haze, very slow, nearly static with scroll
+    float dustC = dustLayer(uv, 22.0, 0.006, 0.05, u_time, s);
+
+    // Tint each layer a different pastel so they feel like coloured bokeh
+    vec3 tintA = vec3(0.80, 0.70, 1.00); // lavender
+    vec3 tintB = vec3(1.00, 0.86, 0.72); // warm peach
+    vec3 tintC = vec3(0.70, 0.88, 1.00); // sky periwinkle
+
+    lightCol = mix(lightCol, tintA, dustA * 0.22 * lightW);
+    lightCol = mix(lightCol, tintB, dustB * 0.14 * lightW);
+    lightCol = mix(lightCol, tintC, dustC * 0.10 * lightW);
+  }
+
+  lightCol = clamp(lightCol, 0.0, 1.0);
 
   // ── BLEND — animated by u_dark uniform ───────────────────────────────
   vec3 col = mix(lightCol, darkCol, u_dark);
