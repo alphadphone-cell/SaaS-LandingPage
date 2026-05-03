@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/landing/MagneticButton";
+import { MetalButton } from "@/components/ui/liquid-glass-button";
 
 export function Pricing() {
   const [isBundle, setIsBundle] = useState(true);
@@ -68,9 +69,9 @@ export function Pricing() {
                   </div>
                   
                   <MagneticButton strength={20} radius={90} className="w-full">
-                    <Button className="w-full h-14 text-lg rounded-xl glow-effect bg-primary hover:bg-primary/90 text-white mb-4">
+                    <MetalButton variant="gold" className="w-full text-lg mb-4">
                       Get The Bundle
-                    </Button>
+                    </MetalButton>
                   </MagneticButton>
                   <p className="text-xs text-center text-muted-foreground">Secure payment via Stripe. Lifetime access.</p>
                 </div>

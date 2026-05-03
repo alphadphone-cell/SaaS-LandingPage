@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Lock, ShieldCheck, Download } from "lucide-react";
 import { MagneticButton } from "@/components/landing/MagneticButton";
+import { LiquidButton, MetalButton } from "@/components/ui/liquid-glass-button";
 
 export function CTA() {
   return (
@@ -82,23 +83,19 @@ export function CTA() {
               className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10"
             >
               <MagneticButton strength={26} radius={100}>
-                <Button
-                  size="lg"
-                  className="w-full sm:w-auto h-14 px-10 text-lg rounded-full glow-effect bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
-                >
+                <MetalButton variant="primary" onClick={() => document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" })}>
                   Get The Bundle — $99
                   <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
+                </MetalButton>
               </MagneticButton>
               <MagneticButton strength={14}>
-                <Button
-                  size="lg"
-                  variant="ghost"
-                  className="w-full sm:w-auto h-14 px-8 text-base rounded-full hover:bg-muted/60"
+                <LiquidButton
+                  size="xl"
+                  className="w-full sm:w-auto text-base font-medium text-foreground"
                   onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
                 >
                   Browse Templates
-                </Button>
+                </LiquidButton>
               </MagneticButton>
             </motion.div>
 
