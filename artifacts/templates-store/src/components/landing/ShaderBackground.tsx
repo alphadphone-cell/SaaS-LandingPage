@@ -7,19 +7,22 @@ void main() {
 }
 `;
 
+// u_scroll: normalized page scroll [0 = top … 1 = bottom]
+// Each blob has its own parallax speed — foreground blobs move faster
+// giving a true multi-layer depth separation as you scroll.
 const FRAG = `
 precision highp float;
 
 uniform float u_time;
 uniform vec2  u_resolution;
+uniform float u_scroll;   // 0.0 = top of page, 1.0 = fully scrolled
 
-// ── cheap hash noise (no simplex needed for blob displacement) ─────────────
+// ── value noise ────────────────────────────────────────────────────────────
 float hash(vec2 p) {
   p = fract(p * vec2(234.34, 435.345));
   p += dot(p, p + 34.23);
   return fract(p.x * p.y);
 }
-
 float noise2(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
@@ -27,69 +30,93 @@ float noise2(vec2 p) {
   return mix(
     mix(hash(i), hash(i + vec2(1,0)), f.x),
     mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x),
-    f.y
-  );
+    f.y);
 }
 
-// ── gaussian blob: returns intensity at uv given blob center & sharpness ──
+// ── gaussian blob ──────────────────────────────────────────────────────────
 float blob(vec2 uv, vec2 center, float sharpness) {
   vec2 d = uv - center;
   return exp(-dot(d, d) * sharpness);
 }
 
 void main() {
-  vec2 uv  = gl_FragCoord.xy / u_resolution;
+  vec2 uv = gl_FragCoord.xy / u_resolution;
   float t  = u_time * 0.07;
+  float s  = u_scroll;          // shorthand
 
-  // ── animated blob positions (slow drift with noise) ────────────────────
-  float n1 = noise2(uv * 2.8 + t * 0.4);
-  float n2 = noise2(uv * 1.9 + t * 0.25 + vec2(5.3, 2.1));
-  float nDisp = noise2(vec2(t * 0.12, t * 0.09)) * 0.10;
+  // ── shared noise for organic displacement ─────────────────────────────
+  float n1    = noise2(uv * 2.8 + t * 0.40);
+  float n2    = noise2(uv * 1.9 + t * 0.25 + vec2(5.3, 2.1));
+  float nDisp = noise2(vec2(t * 0.12, t * 0.09)) * 0.08;
 
-  // violet blob — top-center, slow drift
-  vec2 vBlobPos = vec2(0.50 + sin(t * 0.53) * 0.18, 0.08 + cos(t * 0.41) * 0.06);
-  float vBlob   = blob(uv, vBlobPos + nDisp, 5.5);
+  // ── LAYER 1 – violet nucleus (foreground, fastest parallax) ──────────
+  // Moves up quickly + drifts left as camera "pans" into the scene
+  vec2 vPos = vec2(
+    0.50 + sin(t * 0.53) * 0.18 - s * 0.08,          // slight left drift
+    0.08 + cos(t * 0.41) * 0.06 - s * 0.42            // fast upward travel
+  );
+  float vBlob = blob(uv, vPos + nDisp, 5.5);
 
-  // second violet — left mid
-  vec2 v2Pos  = vec2(0.15 + cos(t * 0.37) * 0.10, 0.38 + sin(t * 0.44) * 0.12);
+  // ── LAYER 2 – violet wing (mid-depth) ────────────────────────────────
+  vec2 v2Pos = vec2(
+    0.15 + cos(t * 0.37) * 0.10 + s * 0.06,
+    0.38 + sin(t * 0.44) * 0.12 - s * 0.25
+  );
   float vBlob2 = blob(uv, v2Pos, 6.8);
 
-  // amber blob — lower-right
-  vec2 aBlobPos = vec2(0.82 + sin(t * 0.29) * 0.08, 0.80 + cos(t * 0.51) * 0.07);
-  float aBlob   = blob(uv, aBlobPos + nDisp * 0.7, 7.0);
+  // ── LAYER 3 – amber (deep background, moves slowest / opposite) ──────
+  // Rises gently to stay in frame as you scroll
+  vec2 aPos = vec2(
+    0.82 + sin(t * 0.29) * 0.08 - s * 0.04,
+    0.80 + cos(t * 0.51) * 0.07 - s * 0.10
+  );
+  float aBlob = blob(uv, aPos + nDisp * 0.6, 7.0);
 
-  // rose pocket — mid-right
-  vec2 rBlobPos = vec2(0.72 + cos(t * 0.46) * 0.10, 0.44 + sin(t * 0.38) * 0.10);
-  float rBlob   = blob(uv, rBlobPos, 9.5);
+  // ── LAYER 4 – rose pocket (near-mid, moves noticeably) ───────────────
+  vec2 rPos = vec2(
+    0.72 + cos(t * 0.46) * 0.10 + s * 0.12,
+    0.44 + sin(t * 0.38) * 0.10 - s * 0.32
+  );
+  float rBlob = blob(uv, rPos, 9.5);
 
-  // teal accent — bottom-left
-  vec2 tBlobPos = vec2(0.12 + sin(t * 0.55) * 0.07, 0.80 + cos(t * 0.33) * 0.06);
-  float tBlob   = blob(uv, tBlobPos, 10.0);
+  // ── LAYER 5 – teal (farthest back, almost static) ────────────────────
+  vec2 tPos = vec2(
+    0.12 + sin(t * 0.55) * 0.07 + s * 0.03,
+    0.80 + cos(t * 0.33) * 0.06 - s * 0.06
+  );
+  float tBlob = blob(uv, tPos, 10.0);
 
-  // ── noise-modulated aurora band (horizontal sway) ─────────────────────
-  float aurora = smoothstep(0.55, 0.0, abs(uv.y - 0.3 - sin(t * 0.3 + uv.x * 3.14) * 0.07));
+  // ── Aurora band: sways, also shifts down with depth parallax ─────────
+  float bandY   = 0.30 + sin(t * 0.3 + uv.x * 3.14) * 0.07 + s * 0.18;
+  float aurora  = smoothstep(0.55, 0.0, abs(uv.y - bandY));
   aurora *= n2 * 0.5 + 0.3;
 
-  // ── combine on pure black base ─────────────────────────────────────────
-  vec3 col = vec3(0.010, 0.006, 0.028); // near-black deep indigo
+  // ── A sixth blob: deep indigo that sweeps in from the top as you scroll
+  vec2 iPos = vec2(
+    0.38 + sin(t * 0.28) * 0.12,
+    -0.10 + s * 0.55              // starts off-screen top, scrolls into view
+  );
+  float iBlob = blob(uv, iPos, 7.5);
 
-  col += vec3(0.40, 0.06, 0.95) * vBlob  * 0.70;   // violet core
-  col += vec3(0.22, 0.04, 0.72) * vBlob2 * 0.55;   // violet wing
-  col += vec3(0.68, 0.26, 0.02) * aBlob  * 0.60;   // amber
-  col += vec3(0.62, 0.06, 0.60) * rBlob  * 0.40;   // rose
-  col += vec3(0.04, 0.42, 0.55) * tBlob  * 0.35;   // teal
-  col += vec3(0.35, 0.06, 0.82) * aurora * 0.28;   // aurora band
+  // ── Combine ──────────────────────────────────────────────────────────
+  vec3 col = vec3(0.010, 0.006, 0.028);
 
-  // ── subtle noise texture on top (grain feel) ─────────────────────────
-  float grain = (n1 - 0.5) * 0.04;
-  col += grain;
+  col += vec3(0.40, 0.06, 0.95) * vBlob  * 0.70;
+  col += vec3(0.22, 0.04, 0.72) * vBlob2 * 0.55;
+  col += vec3(0.68, 0.26, 0.02) * aBlob  * 0.60;
+  col += vec3(0.62, 0.06, 0.60) * rBlob  * 0.40;
+  col += vec3(0.04, 0.42, 0.55) * tBlob  * 0.35;
+  col += vec3(0.35, 0.06, 0.82) * aurora * 0.28;
+  col += vec3(0.18, 0.05, 0.65) * iBlob  * 0.50;  // indigo newcomer
 
-  // ── heavy vignette — corners & edges pitch black ─────────────────────
-  vec2 vc   = uv - 0.5;
-  float vign = 1.0 - dot(vc, vc) * 2.5;
-  col *= clamp(vign, 0.0, 1.0);
+  // ── Grain ────────────────────────────────────────────────────────────
+  col += (n1 - 0.5) * 0.035;
 
-  // ── hard dark ceiling: never exceeds 38% grey equivalent ─────────────
+  // ── Vignette ─────────────────────────────────────────────────────────
+  vec2 vc = uv - 0.5;
+  col *= clamp(1.0 - dot(vc, vc) * 2.5, 0.0, 1.0);
+
+  // ── Dark ceiling ─────────────────────────────────────────────────────
   col = clamp(col, 0.0, 0.38);
 
   gl_FragColor = vec4(col, 1.0);
@@ -113,10 +140,13 @@ export function ShaderBackground() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl") as WebGLRenderingContext | null;
+    const gl = (
+      canvas.getContext("webgl") ||
+      canvas.getContext("experimental-webgl")
+    ) as WebGLRenderingContext | null;
     if (!gl) return;
 
-    // ── Program
+    // ── Compile & link ──────────────────────────────────────────────────
     const vert = compileShader(gl, gl.VERTEX_SHADER, VERT);
     const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAG);
     const prog = gl.createProgram()!;
@@ -125,22 +155,22 @@ export function ShaderBackground() {
     gl.linkProgram(prog);
     gl.useProgram(prog);
 
-    // ── Full-screen quad
+    // ── Full-screen quad ────────────────────────────────────────────────
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const posLoc = gl.getAttribLocation(prog, "a_position");
     gl.enableVertexAttribArray(posLoc);
     gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
-    const uTime = gl.getUniformLocation(prog, "u_time");
-    const uRes  = gl.getUniformLocation(prog, "u_resolution");
+    // ── Uniforms ────────────────────────────────────────────────────────
+    const uTime   = gl.getUniformLocation(prog, "u_time");
+    const uRes    = gl.getUniformLocation(prog, "u_resolution");
+    const uScroll = gl.getUniformLocation(prog, "u_scroll");
 
-    // ── Resize
+    // ── Resize (half-res for perf, CSS stretches) ───────────────────────
     let w = 0, h = 0;
     const resize = () => {
-      // Render at half-res for performance; CSS stretches it
       w = Math.floor(window.innerWidth  * 0.5);
       h = Math.floor(window.innerHeight * 0.5);
       canvas.width  = w;
@@ -150,39 +180,49 @@ export function ShaderBackground() {
     resize();
     window.addEventListener("resize", resize);
 
-    // ── Render loop
-    let raf = 0;
+    // ── Scroll tracking (lerped for butter smoothness) ──────────────────
+    let rawScroll    = 0; // immediate value from scroll event
+    let smoothScroll = 0; // lerped value fed to shader
+    const LERP_SPEED = 0.06; // lower = smoother / more lag; 0.06 ≈ silky
+
+    const onScroll = () => {
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
+      rawScroll = maxY > 0 ? window.scrollY / maxY : 0;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // ── Render loop ─────────────────────────────────────────────────────
+    let raf  = 0;
     let lost = false;
     const start = performance.now();
 
     const render = () => {
       if (lost) return;
+
+      // Lerp scroll toward raw value each frame
+      smoothScroll += (rawScroll - smoothScroll) * LERP_SPEED;
+
       gl.useProgram(prog);
-      gl.uniform1f(uTime, (performance.now() - start) / 1000);
-      gl.uniform2f(uRes, w, h);
+      gl.uniform1f(uTime,   (performance.now() - start) / 1000);
+      gl.uniform2f(uRes,    w, h);
+      gl.uniform1f(uScroll, smoothScroll);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
 
-    const onContextLost = (e: Event) => {
-      e.preventDefault();
-      lost = true;
-      cancelAnimationFrame(raf);
-    };
-    const onContextRestored = () => {
-      lost = false;
-      raf = requestAnimationFrame(render);
-    };
-
-    canvas.addEventListener("webglcontextlost", onContextLost);
-    canvas.addEventListener("webglcontextrestored", onContextRestored);
+    // ── Context loss recovery ───────────────────────────────────────────
+    const onLost = (e: Event) => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); };
+    const onRestored = () => { lost = false; raf = requestAnimationFrame(render); };
+    canvas.addEventListener("webglcontextlost",     onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-      canvas.removeEventListener("webglcontextlost", onContextLost);
-      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      window.removeEventListener("resize",  resize);
+      window.removeEventListener("scroll",  onScroll);
+      canvas.removeEventListener("webglcontextlost",     onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
       gl.deleteProgram(prog);
       gl.deleteBuffer(buf);
     };
