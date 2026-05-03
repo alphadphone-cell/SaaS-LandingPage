@@ -7,15 +7,15 @@ void main() {
 }
 `;
 
-// u_scroll: normalized page scroll [0 = top … 1 = bottom]
-// Each blob has its own parallax speed — foreground blobs move faster
-// giving a true multi-layer depth separation as you scroll.
+// u_dark: 1.0 = dark mode aurora, 0.0 = light mode pastel — lerped in JS for
+// smooth animated transition when the theme toggle is clicked.
 const FRAG = `
 precision highp float;
 
 uniform float u_time;
 uniform vec2  u_resolution;
-uniform float u_scroll;   // 0.0 = top of page, 1.0 = fully scrolled
+uniform float u_scroll;
+uniform float u_dark;
 
 // ── value noise ────────────────────────────────────────────────────────────
 float hash(vec2 p) {
@@ -42,83 +42,97 @@ float blob(vec2 uv, vec2 center, float sharpness) {
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
   float t  = u_time * 0.07;
-  float s  = u_scroll;          // shorthand
+  float s  = u_scroll;
 
-  // ── shared noise for organic displacement ─────────────────────────────
+  // ── shared noise ──────────────────────────────────────────────────────
   float n1    = noise2(uv * 2.8 + t * 0.40);
   float n2    = noise2(uv * 1.9 + t * 0.25 + vec2(5.3, 2.1));
   float nDisp = noise2(vec2(t * 0.12, t * 0.09)) * 0.08;
 
-  // ── LAYER 1 – violet nucleus (foreground, fastest parallax) ──────────
-  // Moves up quickly + drifts left as camera "pans" into the scene
+  // ── blob positions (shared, both modes animate together) ──────────────
+
+  // LAYER 1 – violet nucleus (foreground, fastest parallax)
   vec2 vPos = vec2(
-    0.50 + sin(t * 0.53) * 0.18 - s * 0.08,          // slight left drift
-    0.08 + cos(t * 0.41) * 0.06 - s * 0.42            // fast upward travel
+    0.50 + sin(t * 0.53) * 0.18 - s * 0.08,
+    0.08 + cos(t * 0.41) * 0.06 - s * 0.42
   );
   float vBlob = blob(uv, vPos + nDisp, 5.5);
 
-  // ── LAYER 2 – violet wing (mid-depth) ────────────────────────────────
+  // LAYER 2 – violet wing (mid-depth)
   vec2 v2Pos = vec2(
     0.15 + cos(t * 0.37) * 0.10 + s * 0.06,
     0.38 + sin(t * 0.44) * 0.12 - s * 0.25
   );
   float vBlob2 = blob(uv, v2Pos, 6.8);
 
-  // ── LAYER 3 – amber (deep background, moves slowest / opposite) ──────
-  // Rises gently to stay in frame as you scroll
+  // LAYER 3 – amber/peach (deep background)
   vec2 aPos = vec2(
     0.82 + sin(t * 0.29) * 0.08 - s * 0.04,
     0.80 + cos(t * 0.51) * 0.07 - s * 0.10
   );
   float aBlob = blob(uv, aPos + nDisp * 0.6, 7.0);
 
-  // ── LAYER 4 – rose pocket (near-mid, moves noticeably) ───────────────
+  // LAYER 4 – rose (near-mid)
   vec2 rPos = vec2(
     0.72 + cos(t * 0.46) * 0.10 + s * 0.12,
     0.44 + sin(t * 0.38) * 0.10 - s * 0.32
   );
   float rBlob = blob(uv, rPos, 9.5);
 
-  // ── LAYER 5 – teal (farthest back, almost static) ────────────────────
+  // LAYER 5 – teal/mint (farthest back)
   vec2 tPos = vec2(
     0.12 + sin(t * 0.55) * 0.07 + s * 0.03,
     0.80 + cos(t * 0.33) * 0.06 - s * 0.06
   );
   float tBlob = blob(uv, tPos, 10.0);
 
-  // ── Aurora band: sways, also shifts down with depth parallax ─────────
-  float bandY   = 0.30 + sin(t * 0.3 + uv.x * 3.14) * 0.07 + s * 0.18;
-  float aurora  = smoothstep(0.55, 0.0, abs(uv.y - bandY));
+  // Aurora band
+  float bandY  = 0.30 + sin(t * 0.3 + uv.x * 3.14) * 0.07 + s * 0.18;
+  float aurora = smoothstep(0.55, 0.0, abs(uv.y - bandY));
   aurora *= n2 * 0.5 + 0.3;
 
-  // ── A sixth blob: deep indigo that sweeps in from the top as you scroll
+  // LAYER 6 – indigo/periwinkle (sweeps in from top as you scroll)
   vec2 iPos = vec2(
     0.38 + sin(t * 0.28) * 0.12,
-    -0.10 + s * 0.55              // starts off-screen top, scrolls into view
+    -0.10 + s * 0.55
   );
   float iBlob = blob(uv, iPos, 7.5);
 
-  // ── Combine ──────────────────────────────────────────────────────────
-  vec3 col = vec3(0.010, 0.006, 0.028);
+  // Vignette factor (shared geometry, used differently per mode)
+  vec2  vc  = uv - 0.5;
+  float vig = clamp(1.0 - dot(vc, vc) * 2.5, 0.0, 1.0);
 
-  col += vec3(0.40, 0.06, 0.95) * vBlob  * 0.70;
-  col += vec3(0.22, 0.04, 0.72) * vBlob2 * 0.55;
-  col += vec3(0.68, 0.26, 0.02) * aBlob  * 0.60;
-  col += vec3(0.62, 0.06, 0.60) * rBlob  * 0.40;
-  col += vec3(0.04, 0.42, 0.55) * tBlob  * 0.35;
-  col += vec3(0.35, 0.06, 0.82) * aurora * 0.28;
-  col += vec3(0.18, 0.05, 0.65) * iBlob  * 0.50;  // indigo newcomer
+  // ── DARK MODE — deep violet base, additive glow ───────────────────────
+  vec3 darkCol = vec3(0.010, 0.006, 0.028);
+  darkCol += vec3(0.40, 0.06, 0.95) * vBlob  * 0.70;
+  darkCol += vec3(0.22, 0.04, 0.72) * vBlob2 * 0.55;
+  darkCol += vec3(0.68, 0.26, 0.02) * aBlob  * 0.60;
+  darkCol += vec3(0.62, 0.06, 0.60) * rBlob  * 0.40;
+  darkCol += vec3(0.04, 0.42, 0.55) * tBlob  * 0.35;
+  darkCol += vec3(0.35, 0.06, 0.82) * aurora * 0.28;
+  darkCol += vec3(0.18, 0.05, 0.65) * iBlob  * 0.50;
+  darkCol += (n1 - 0.5) * 0.035;
+  darkCol  *= vig;
+  darkCol   = clamp(darkCol, 0.0, 0.38);
 
-  // ── Grain ────────────────────────────────────────────────────────────
-  col += (n1 - 0.5) * 0.035;
+  // ── LIGHT MODE — near-white base, pastel mix-toward blobs ────────────
+  // Each blob pull the base toward a soft pastel using mix() so colours
+  // never over-saturate — they stay dreamy, not harsh.
+  vec3 lightCol = vec3(0.988, 0.981, 1.000);              // lavender-white
+  lightCol = mix(lightCol, vec3(0.76, 0.63, 0.98), vBlob  * 0.38); // soft lavender
+  lightCol = mix(lightCol, vec3(0.70, 0.58, 0.96), vBlob2 * 0.26); // deeper lavender
+  lightCol = mix(lightCol, vec3(0.99, 0.81, 0.58), aBlob  * 0.34); // warm apricot
+  lightCol = mix(lightCol, vec3(0.97, 0.70, 0.81), rBlob  * 0.28); // rose petal
+  lightCol = mix(lightCol, vec3(0.63, 0.89, 0.87), tBlob  * 0.24); // soft mint
+  lightCol = mix(lightCol, vec3(0.74, 0.68, 0.97), aurora * 0.22); // lavender mist
+  lightCol = mix(lightCol, vec3(0.58, 0.69, 0.97), iBlob  * 0.28); // periwinkle
+  lightCol += (n1 - 0.5) * 0.010;                        // gentle grain
+  // Vignette for light: pull edges toward pure white
+  lightCol = mix(vec3(0.997, 0.994, 1.000), lightCol, vig * 0.80 + 0.20);
+  lightCol  = clamp(lightCol, 0.0, 1.0);
 
-  // ── Vignette ─────────────────────────────────────────────────────────
-  vec2 vc = uv - 0.5;
-  col *= clamp(1.0 - dot(vc, vc) * 2.5, 0.0, 1.0);
-
-  // ── Dark ceiling ─────────────────────────────────────────────────────
-  col = clamp(col, 0.0, 0.38);
-
+  // ── BLEND — animated by u_dark uniform ───────────────────────────────
+  vec3 col = mix(lightCol, darkCol, u_dark);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -167,6 +181,7 @@ export function ShaderBackground() {
     const uTime   = gl.getUniformLocation(prog, "u_time");
     const uRes    = gl.getUniformLocation(prog, "u_resolution");
     const uScroll = gl.getUniformLocation(prog, "u_scroll");
+    const uDark   = gl.getUniformLocation(prog, "u_dark");
 
     // ── Resize (half-res for perf, CSS stretches) ───────────────────────
     let w = 0, h = 0;
@@ -180,10 +195,10 @@ export function ShaderBackground() {
     resize();
     window.addEventListener("resize", resize);
 
-    // ── Scroll tracking (lerped for butter smoothness) ──────────────────
+    // ── Scroll tracking ─────────────────────────────────────────────────
     let rawScroll    = 0;
     let smoothScroll = 0;
-    const LERP_SPEED = 0.06;
+    const LERP_SCROLL = 0.06;
 
     const onScroll = () => {
       const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -191,28 +206,14 @@ export function ShaderBackground() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // ── Theme detection — pause & clear when in light mode ──────────────
+    // ── Theme tracking — lerped for animated palette transition ─────────
     const isDarkMode = () => document.documentElement.classList.contains("dark");
-    let paused = !isDarkMode();
-
-    const clearCanvas = () => {
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-    };
-    if (paused) clearCanvas();
+    let targetDark  = isDarkMode() ? 1.0 : 0.0;  // where we're heading
+    let currentDark = targetDark;                  // where we are right now
+    const LERP_DARK = 0.035;                       // ~1 s to cross full range
 
     const themeObserver = new MutationObserver(() => {
-      const nowDark = isDarkMode();
-      if (paused && nowDark) {
-        // Switching to dark — resume
-        paused = false;
-        raf = requestAnimationFrame(render);
-      } else if (!paused && !nowDark) {
-        // Switching to light — pause and wipe canvas
-        paused = true;
-        cancelAnimationFrame(raf);
-        clearCanvas();
-      }
+      targetDark = isDarkMode() ? 1.0 : 0.0;
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -225,19 +226,21 @@ export function ShaderBackground() {
     const start = performance.now();
 
     const render = () => {
-      if (lost || paused) return;
+      if (lost) return;
 
-      smoothScroll += (rawScroll - smoothScroll) * LERP_SPEED;
+      smoothScroll += (rawScroll    - smoothScroll) * LERP_SCROLL;
+      currentDark  += (targetDark   - currentDark)  * LERP_DARK;
 
       gl.useProgram(prog);
       gl.uniform1f(uTime,   (performance.now() - start) / 1000);
       gl.uniform2f(uRes,    w, h);
       gl.uniform1f(uScroll, smoothScroll);
+      gl.uniform1f(uDark,   currentDark);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
       raf = requestAnimationFrame(render);
     };
-
-    if (!paused) raf = requestAnimationFrame(render);
+    raf = requestAnimationFrame(render);
 
     // ── Context loss recovery ───────────────────────────────────────────
     const onLost = (e: Event) => {
@@ -247,7 +250,7 @@ export function ShaderBackground() {
     };
     const onRestored = () => {
       lost = false;
-      if (!paused) raf = requestAnimationFrame(render);
+      raf = requestAnimationFrame(render);
     };
     canvas.addEventListener("webglcontextlost",     onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
@@ -255,8 +258,8 @@ export function ShaderBackground() {
     return () => {
       cancelAnimationFrame(raf);
       themeObserver.disconnect();
-      window.removeEventListener("resize",  resize);
-      window.removeEventListener("scroll",  onScroll);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScroll);
       canvas.removeEventListener("webglcontextlost",     onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
       gl.deleteProgram(prog);
