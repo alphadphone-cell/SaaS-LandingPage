@@ -23,19 +23,19 @@ export function CustomCursor() {
   const rawY = useMotionValue(-400);
 
   // Build the full spring chain: each node follows the one before it
-  // Stiffness decreases along the chain → progressively more lag = smooth ribbon
+  // Higher stiffness = faster follow = shorter, tighter trail
   const springConfigs = Array.from({ length: TRAIL_COUNT }, (_, i) => {
     const t = i / (TRAIL_COUNT - 1); // 0 → 1
     return {
-      stiffness: 180 - t * 110,   // 180 → 70
-      damping: 22 - t * 8,         // 22 → 14
-      mass: 0.4 + t * 0.6,         // 0.4 → 1.0
+      stiffness: 520 - t * 160,   // 520 → 360  (was 180 → 70)
+      damping: 32 - t * 6,         // 32 → 26    (was 22 → 14)
+      mass: 0.2 + t * 0.2,         // 0.2 → 0.4  (was 0.4 → 1.0)
     };
   });
 
   // Head — follows mouse directly with a tighter spring
-  const headX = useSpring(rawX, { stiffness: 700, damping: 38, mass: 0.25 });
-  const headY = useSpring(rawY, { stiffness: 700, damping: 38, mass: 0.25 });
+  const headX = useSpring(rawX, { stiffness: 900, damping: 44, mass: 0.15 });
+  const headY = useSpring(rawY, { stiffness: 900, damping: 44, mass: 0.15 });
 
   // Trail chain — each follows the previous node
   // We must call all hooks unconditionally at the top level
