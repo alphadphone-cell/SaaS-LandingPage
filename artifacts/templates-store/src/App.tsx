@@ -9,6 +9,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import NotFound from "@/pages/not-found";
 import LandingPage from "@/pages/LandingPage";
 import AdminPage from "@/pages/AdminPage";
+import CheckoutSuccess from "@/pages/CheckoutSuccess";
 
 const queryClient = new QueryClient();
 
@@ -17,6 +18,7 @@ function Router() {
     <Switch>
       <Route path="/" component={LandingPage} />
       <Route path="/admin" component={AdminPage} />
+      <Route path="/checkout/success" component={CheckoutSuccess} />
       <Route component={NotFound} />
     </Switch>
   );

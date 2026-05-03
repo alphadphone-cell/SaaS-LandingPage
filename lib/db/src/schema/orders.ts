@@ -7,6 +7,7 @@ export const orders = pgTable("orders", {
   email: text("email").notNull(),
   total: integer("total").notNull(),
   status: text("status").notNull().default("pending"),
+  stripeSessionId: text("stripe_session_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

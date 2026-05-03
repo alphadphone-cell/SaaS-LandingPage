@@ -3,9 +3,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import {
   ArrowLeft, RefreshCw, TrendingUp, ShoppingBag, Users, DollarSign,
-  Clock, Mail, Package, AlertCircle, Loader2, Layers,
+  Clock, Mail, Package, AlertCircle, Loader2, Layers, Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+function downloadCsv(filename: string, rows: string[][]) {
+  const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 interface Stats {
   totalOrders: number;
@@ -239,9 +250,32 @@ export default function AdminPage() {
                     <ShoppingBag className="w-4 h-4 text-violet-500" />
                     <h2 className="font-semibold">Recent Orders</h2>
                   </div>
-                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
-                    {data.recentOrders.length} total
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 gap-1 text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => {
+                        const rows = [
+                          ["Order ID", "Email", "Total ($)", "Status", "Items", "Date"],
+                          ...data.recentOrders.map(o => [
+                            o.id,
+                            o.email,
+                            String(o.total),
+                            o.status,
+                            o.items.map(i => `${i.productId}×${i.quantity}`).join("; "),
+                            new Date(o.createdAt).toISOString(),
+                          ]),
+                        ];
+                        downloadCsv("orders.csv", rows);
+                      }}
+                    >
+                      <Download className="w-3 h-3" /> Export
+                    </Button>
+                    <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
+                      {data.recentOrders.length} total
+                    </span>
+                  </div>
                 </div>
 
                 {data.recentOrders.length === 0 ? (
@@ -304,9 +338,31 @@ export default function AdminPage() {
                     <Mail className="w-4 h-4 text-amber-500" />
                     <h2 className="font-semibold">Waitlist Signups</h2>
                   </div>
-                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
-                    {data.recentWaitlist.length} total
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 gap-1 text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => {
+                        const rows = [
+                          ["ID", "Name", "Email", "Source", "Date"],
+                          ...data.recentWaitlist.map(w => [
+                            String(w.id),
+                            w.name ?? "",
+                            w.email,
+                            w.source ?? "",
+                            new Date(w.createdAt).toISOString(),
+                          ]),
+                        ];
+                        downloadCsv("waitlist.csv", rows);
+                      }}
+                    >
+                      <Download className="w-3 h-3" /> Export
+                    </Button>
+                    <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
+                      {data.recentWaitlist.length} total
+                    </span>
+                  </div>
                 </div>
 
                 {data.recentWaitlist.length === 0 ? (

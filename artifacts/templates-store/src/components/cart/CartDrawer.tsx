@@ -2,59 +2,64 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, ShoppingBag, Plus, Minus, Trash2, ArrowRight,
-  Sparkles, Lock, Mail, Loader2, CheckCircle2, PartyPopper,
+  Sparkles, Lock, Mail, Loader2, CheckCircle2, CreditCard,
 } from "lucide-react";
 import { useCart } from "@/context/cart-context";
-import { useCreateOrder } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 
-type Step = "cart" | "checkout" | "success";
+type Step = "cart" | "checkout";
 
 export function CartDrawer() {
-  const { items, isOpen, closeCart, removeItem, updateQty, addItem, clearCart, totalItems, totalPrice } = useCart();
+  const { items, isOpen, closeCart, removeItem, updateQty, addItem, totalItems, totalPrice } = useCart();
   const [step, setStep] = useState<Step>("cart");
   const [email, setEmail] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [orderId, setOrderId] = useState<string | null>(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const showBundleNudge =
     items.length > 0 &&
     items.length < 4 &&
     !items.find(i => i.id === "bundle");
 
-  const { mutate: createOrder, isPending } = useCreateOrder({
-    mutation: {
-      onSuccess: (order) => {
-        setOrderId(order.id);
-        setStep("success");
-        clearCart();
-      },
-      onError: () => {
-        setErrorMsg("Something went wrong. Please try again.");
-      },
-    },
-  });
-
-  const handleCheckoutSubmit = (e: React.FormEvent) => {
+  const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || isPending) return;
+    if (!email || isRedirecting) return;
     setErrorMsg(null);
-    createOrder({
-      data: {
-        email,
-        items: items.map(i => ({ productId: i.id, quantity: i.quantity })),
-      },
-    });
+    setIsRedirecting(true);
+
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          items: items.map(i => ({ productId: i.id, quantity: i.quantity })),
+        }),
+      });
+
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.message ?? "Checkout failed");
+      }
+
+      const { url } = await res.json();
+      if (!url) throw new Error("No checkout URL returned");
+
+      // Redirect to Stripe hosted checkout
+      window.location.href = url;
+    } catch (err: any) {
+      setErrorMsg(err.message ?? "Something went wrong. Please try again.");
+      setIsRedirecting(false);
+    }
   };
 
   const handleClose = () => {
     closeCart();
-    // Reset checkout state after animation
     setTimeout(() => {
       setStep("cart");
       setEmail("");
       setErrorMsg(null);
-      setOrderId(null);
+      setIsRedirecting(false);
     }, 350);
   };
 
@@ -98,11 +103,9 @@ export function CartDrawer() {
                 ) : (
                   <>
                     <ShoppingBag className="w-5 h-5 text-primary" />
-                    <span className="font-bold text-lg">
-                      {step === "success" ? "Order Confirmed" : "Your Cart"}
-                    </span>
+                    <span className="font-bold text-lg">Your Cart</span>
                     <AnimatePresence>
-                      {totalItems > 0 && step === "cart" && (
+                      {totalItems > 0 && (
                         <motion.span
                           key={totalItems}
                           initial={{ scale: 0.4, opacity: 0 }}
@@ -129,42 +132,6 @@ export function CartDrawer() {
 
             {/* ── Body ── */}
             <AnimatePresence mode="wait">
-
-              {/* SUCCESS STATE */}
-              {step === "success" && (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="flex-1 flex flex-col items-center justify-center gap-6 px-8 text-center"
-                >
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 280, damping: 18, delay: 0.1 }}
-                    className="w-24 h-24 rounded-full bg-emerald-500/15 flex items-center justify-center"
-                  >
-                    <PartyPopper className="w-12 h-12 text-emerald-500" />
-                  </motion.div>
-                  <div>
-                    <h3 className="text-2xl font-bold mb-2">You're in!</h3>
-                    <p className="text-muted-foreground text-sm leading-relaxed">
-                      Your order has been confirmed. Check{" "}
-                      <span className="font-semibold text-foreground">{email}</span> for
-                      your download links and setup guides.
-                    </p>
-                    {orderId && (
-                      <p className="text-xs text-muted-foreground/60 mt-2 font-mono">
-                        Order #{orderId.slice(0, 8).toUpperCase()}
-                      </p>
-                    )}
-                  </div>
-                  <Button onClick={handleClose} className="rounded-xl px-8 gap-2">
-                    <CheckCircle2 className="w-4 h-4" /> Done
-                  </Button>
-                </motion.div>
-              )}
 
               {/* EMPTY STATE */}
               {step === "cart" && items.length === 0 && (
@@ -326,7 +293,6 @@ export function CartDrawer() {
                   transition={{ type: "spring", stiffness: 280, damping: 30 }}
                   className="flex-1 flex flex-col"
                 >
-                  {/* Order summary */}
                   <div className="flex-1 px-5 py-5 overflow-y-auto">
                     <h3 className="font-bold text-lg mb-4">Order Summary</h3>
                     <div className="space-y-2 mb-6">
@@ -370,7 +336,7 @@ export function CartDrawer() {
                             onChange={e => setEmail(e.target.value)}
                             placeholder="your@email.com"
                             required
-                            disabled={isPending}
+                            disabled={isRedirecting}
                             className="w-full h-12 pl-10 pr-4 rounded-xl border border-border/60 bg-muted/30 text-sm placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 transition disabled:opacity-60"
                           />
                         </div>
@@ -388,21 +354,27 @@ export function CartDrawer() {
 
                       <Button
                         type="submit"
-                        disabled={isPending || !email}
+                        disabled={isRedirecting || !email}
                         className="w-full h-12 rounded-xl font-semibold text-base gap-2 bg-primary hover:bg-primary/90"
                       >
-                        {isPending ? (
-                          <><Loader2 className="w-4 h-4 animate-spin" /> Processing…</>
+                        {isRedirecting ? (
+                          <><Loader2 className="w-4 h-4 animate-spin" /> Redirecting to Stripe…</>
                         ) : (
-                          <><Lock className="w-4 h-4" /> Complete Order · ${totalPrice}</>
+                          <><CreditCard className="w-4 h-4" /> Pay with Stripe · ${totalPrice}</>
                         )}
                       </Button>
                     </form>
+
+                    {/* Stripe badge */}
+                    <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground/60">
+                      <Lock className="w-3 h-3" />
+                      <span>Powered by Stripe · 256-bit SSL · PCI compliant</span>
+                    </div>
                   </div>
 
                   <div className="px-5 pb-4 text-center">
                     <p className="text-xs text-muted-foreground/60">
-                      By completing your order you agree to our terms. Download links sent instantly via email.
+                      You'll be redirected to Stripe's secure payment page to complete your order.
                     </p>
                   </div>
                 </motion.div>

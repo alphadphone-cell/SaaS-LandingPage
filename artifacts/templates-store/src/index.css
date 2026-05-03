@@ -161,14 +161,10 @@
     @apply font-sans antialiased text-foreground;
   }
   
-  /* Hide default cursor on non-touch devices */
+  /* Hide default cursor on non-touch devices — cover every element */
   @media (pointer: fine) {
-    body {
-      cursor: none;
-    }
-    
-    a, button, input, select, textarea {
-      cursor: none;
+    *, *::before, *::after {
+      cursor: none !important;
     }
   }
   
