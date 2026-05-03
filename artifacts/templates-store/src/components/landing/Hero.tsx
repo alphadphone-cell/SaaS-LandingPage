@@ -1,12 +1,17 @@
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Layout, Calendar, Bell, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Hero() {
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center pt-24 pb-12 overflow-hidden">
-      <div className="hero-glow" />
-      <div className="hero-glow-secondary" />
+    <section className="relative min-h-screen flex items-center justify-center pt-32 pb-24 overflow-hidden bg-background">
+      {/* Animated Aurora Background */}
+      <div className="aurora-blob aurora-1" />
+      <div className="aurora-blob aurora-2" />
+      <div className="aurora-blob aurora-3" />
+      
+      {/* Noise Texture */}
+      <div className="noise-overlay" />
 
       <div className="container mx-auto px-4 md:px-6 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
@@ -14,17 +19,17 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-8"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border-primary/20 text-primary text-sm font-medium mb-8 hover:bg-primary/5 transition-colors cursor-pointer"
           >
-            <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse"></span>
-            Flowkit v2.0 is now live
+            <Sparkles className="w-4 h-4 text-secondary" />
+            <span className="text-foreground">New — Notion Life OS v3.0 is live</span>
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-tight"
+            className="text-6xl md:text-8xl font-black tracking-tighter mb-6 leading-[1.1]"
           >
             The ultimate system for <br className="hidden md:block" />
             <span className="text-gradient">obsessive creators.</span>
@@ -45,11 +50,11 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-base rounded-full glow-effect bg-primary text-primary-foreground hover:bg-primary/90 transition-all">
+            <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-base rounded-full glow-effect bg-primary text-primary-foreground hover:bg-primary/90 transition-all font-semibold">
               Explore Templates
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-            <Button size="lg" variant="outline" className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-border/50 hover:bg-muted/50 transition-all glass-panel">
+            <Button size="lg" variant="outline" className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-border/50 hover:bg-muted/50 transition-all glass-panel font-medium">
               View Bundle Pricing
             </Button>
           </motion.div>
@@ -58,69 +63,138 @@ export function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.6 }}
-            className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-muted-foreground"
+            className="mt-12 flex flex-col items-center justify-center gap-4"
           >
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-secondary" />
-              <span>Instant access</span>
+            <div className="flex -space-x-3">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="w-10 h-10 rounded-full border-2 border-background bg-muted flex items-center justify-center overflow-hidden">
+                  <div className="w-full h-full bg-gradient-to-br from-primary/40 to-secondary/40"></div>
+                </div>
+              ))}
             </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-secondary" />
-              <span>Lifetime updates</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-secondary" />
-              <span>10,000+ creators</span>
+            <div className="flex flex-col items-center gap-1">
+              <div className="flex gap-1 text-secondary">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                ))}
+              </div>
+              <p className="text-sm text-muted-foreground font-medium">Trusted by 10,000+ creators & founders</p>
             </div>
           </motion.div>
         </div>
 
-        {/* Dashboard Mockup Preview */}
+        {/* Data-Rich Dashboard Mockup */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.4 }}
-          className="mt-20 mx-auto max-w-5xl rounded-2xl overflow-hidden glass-panel p-2 shadow-2xl relative"
+          className="mt-20 mx-auto max-w-5xl rounded-2xl overflow-hidden glass-panel p-2 shadow-2xl relative border border-white/20"
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background pointer-events-none z-10 translate-y-1/2"></div>
-          <div className="rounded-xl overflow-hidden bg-card border border-border/50 shadow-inner">
-            <div className="h-8 bg-muted/30 border-b border-border/50 flex items-center px-4 gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-              <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
-              <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/90 pointer-events-none z-10 translate-y-2/3"></div>
+          <div className="rounded-xl overflow-hidden bg-card border border-border shadow-inner flex flex-col h-[500px]">
+            {/* Top Bar */}
+            <div className="h-12 bg-muted/20 border-b border-border flex items-center px-4 justify-between shrink-0">
+              <div className="flex gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+              </div>
+              <div className="h-6 w-64 bg-background border border-border rounded-md flex items-center px-2">
+                <span className="text-[10px] text-muted-foreground">flowkit.app/dashboard</span>
+              </div>
+              <div className="w-16"></div>
             </div>
-            <div className="aspect-video relative bg-card p-6 flex flex-col gap-4">
-              {/* Abstract Dashboard UI */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="h-6 w-48 bg-muted rounded-md animate-pulse"></div>
-                <div className="h-8 w-24 bg-primary/20 rounded-full"></div>
-              </div>
-              <div className="grid grid-cols-3 gap-4 mb-4">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-24 bg-muted/50 rounded-lg p-4 flex flex-col justify-between">
-                    <div className="h-4 w-1/2 bg-muted rounded"></div>
-                    <div className="h-8 w-3/4 bg-foreground/10 rounded"></div>
+            
+            {/* Main App Area */}
+            <div className="flex flex-1 overflow-hidden">
+              {/* Sidebar */}
+              <div className="w-48 border-r border-border bg-muted/10 p-4 flex flex-col gap-4 hidden sm:flex">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-6 h-6 rounded bg-primary text-white flex items-center justify-center">
+                    <Layout className="w-3 h-3" />
                   </div>
-                ))}
+                  <span className="font-semibold text-sm">Flowkit OS</span>
+                </div>
+                <div className="space-y-1">
+                  {["Dashboard", "Tasks", "Projects", "Notes", "Habits"].map((item, i) => (
+                    <div key={i} className={`px-2 py-1.5 rounded-md text-sm flex items-center gap-2 ${i === 0 ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground'}`}>
+                      {i === 0 ? <Layout className="w-3.5 h-3.5" /> : <Calendar className="w-3.5 h-3.5" />}
+                      {item}
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="flex gap-4 flex-1">
-                <div className="w-2/3 bg-muted/30 rounded-lg p-4">
-                  <div className="h-4 w-1/3 bg-muted rounded mb-4"></div>
-                  <div className="space-y-3">
-                    {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="h-10 bg-background rounded-md flex items-center px-3 gap-3 border border-border/50">
-                        <div className="w-4 h-4 rounded-sm bg-primary/20"></div>
-                        <div className="h-3 w-1/2 bg-muted rounded"></div>
+
+              {/* Main Content */}
+              <div className="flex-1 p-6 bg-card overflow-hidden flex flex-col gap-6">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-xl font-bold">Good morning, Creator</h2>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                      <Bell className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stats Row */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    { label: "Tasks Done", value: "24", color: "text-primary" },
+                    { label: "Focus Hrs", value: "6.5h", color: "text-secondary" },
+                    { label: "Streak", value: "12d", color: "text-emerald-500" },
+                    { label: "Score", value: "94", color: "text-blue-500" }
+                  ].map((stat, i) => (
+                    <div key={i} className="p-4 rounded-xl border border-border bg-background shadow-sm flex flex-col gap-1 hover:border-primary/30 transition-colors">
+                      <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{stat.label}</span>
+                      <span className={`text-2xl font-black ${stat.color}`}>{stat.value}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Charts and Lists */}
+                <div className="flex gap-6 flex-1 min-h-0">
+                  {/* Bar Chart Area */}
+                  <div className="flex-1 border border-border rounded-xl bg-background p-5 flex flex-col">
+                    <h3 className="text-sm font-semibold mb-4">Weekly Output</h3>
+                    <div className="flex-1 flex items-end justify-between gap-2 md:gap-4 mt-auto pb-2">
+                      {[40, 65, 30, 85, 55, 90, 45].map((height, i) => (
+                        <div key={i} className="w-full flex flex-col items-center gap-2 group">
+                          <div className="w-full bg-muted rounded-t-sm h-full relative overflow-hidden flex items-end">
+                            <motion.div 
+                              initial={{ height: 0 }}
+                              animate={{ height: `${height}%` }}
+                              transition={{ duration: 1, delay: 0.5 + i * 0.1, type: "spring" }}
+                              className={`w-full rounded-t-sm ${i === 3 || i === 5 ? 'bg-primary' : 'bg-primary/30 group-hover:bg-primary/50'}`}
+                            />
+                          </div>
+                          <span className="text-[10px] text-muted-foreground">
+                            {['M', 'T', 'W', 'T', 'F', 'S', 'S'][i]}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tasks List */}
+                  <div className="w-1/3 border border-border rounded-xl bg-background p-5 hidden md:flex flex-col gap-3">
+                    <h3 className="text-sm font-semibold mb-2">Up Next</h3>
+                    {[
+                      { title: "Record new module", time: "10:00 AM", tag: "Work" },
+                      { title: "Review designs", time: "1:00 PM", tag: "Client" },
+                      { title: "Newsletter draft", time: "3:30 PM", tag: "Content" }
+                    ].map((task, i) => (
+                      <div key={i} className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+                        <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30 mt-0.5 shrink-0" />
+                        <div className="flex flex-col gap-1 w-full">
+                          <span className="text-sm font-medium leading-none">{task.title}</span>
+                          <div className="flex justify-between items-center w-full">
+                            <span className="text-[10px] text-muted-foreground">{task.time}</span>
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">{task.tag}</span>
+                          </div>
+                        </div>
                       </div>
                     ))}
                   </div>
-                </div>
-                <div className="w-1/3 bg-muted/30 rounded-lg p-4 flex flex-col gap-4">
-                   <div className="h-32 bg-background rounded-md border border-border/50 p-4">
-                      <div className="w-16 h-16 rounded-full border-4 border-primary mx-auto mb-2"></div>
-                      <div className="h-3 w-20 bg-muted rounded mx-auto"></div>
-                   </div>
-                   <div className="flex-1 bg-background rounded-md border border-border/50"></div>
                 </div>
               </div>
             </div>
