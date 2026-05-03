@@ -9,7 +9,7 @@ export function Pricing() {
   const [isBundle, setIsBundle] = useState(true);
 
   return (
-    <section id="pricing" className="py-24">
+    <section id="pricing" className="py-24 bg-muted/20 dark:bg-transparent">
       <div className="container mx-auto px-4 md:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

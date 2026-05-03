@@ -52,7 +52,7 @@ const products = [
 
 export function Products() {
   return (
-    <section id="products" className="py-24 relative overflow-hidden">
+    <section id="products" className="py-24 relative overflow-hidden bg-background dark:bg-transparent">
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.03]"></div>
       
       <div className="container mx-auto px-4 md:px-6 relative z-10">

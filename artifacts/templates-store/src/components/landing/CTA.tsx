@@ -7,7 +7,7 @@ import { LiquidButton, MetalButton } from "@/components/ui/liquid-glass-button";
 
 export function CTA() {
   return (
-    <section className="py-32 relative overflow-hidden">
+    <section className="py-32 relative overflow-hidden bg-background dark:bg-transparent">
       {/* AI-generated video background */}
       <video
         autoPlay

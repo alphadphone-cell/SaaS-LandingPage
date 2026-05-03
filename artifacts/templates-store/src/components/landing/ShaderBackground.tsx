@@ -181,9 +181,9 @@ export function ShaderBackground() {
     window.addEventListener("resize", resize);
 
     // ── Scroll tracking (lerped for butter smoothness) ──────────────────
-    let rawScroll    = 0; // immediate value from scroll event
-    let smoothScroll = 0; // lerped value fed to shader
-    const LERP_SPEED = 0.06; // lower = smoother / more lag; 0.06 ≈ silky
+    let rawScroll    = 0;
+    let smoothScroll = 0;
+    const LERP_SPEED = 0.06;
 
     const onScroll = () => {
       const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -191,15 +191,42 @@ export function ShaderBackground() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    // ── Theme detection — pause & clear when in light mode ──────────────
+    const isDarkMode = () => document.documentElement.classList.contains("dark");
+    let paused = !isDarkMode();
+
+    const clearCanvas = () => {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    };
+    if (paused) clearCanvas();
+
+    const themeObserver = new MutationObserver(() => {
+      const nowDark = isDarkMode();
+      if (paused && nowDark) {
+        // Switching to dark — resume
+        paused = false;
+        raf = requestAnimationFrame(render);
+      } else if (!paused && !nowDark) {
+        // Switching to light — pause and wipe canvas
+        paused = true;
+        cancelAnimationFrame(raf);
+        clearCanvas();
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     // ── Render loop ─────────────────────────────────────────────────────
     let raf  = 0;
     let lost = false;
     const start = performance.now();
 
     const render = () => {
-      if (lost) return;
+      if (lost || paused) return;
 
-      // Lerp scroll toward raw value each frame
       smoothScroll += (rawScroll - smoothScroll) * LERP_SPEED;
 
       gl.useProgram(prog);
@@ -209,16 +236,25 @@ export function ShaderBackground() {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       raf = requestAnimationFrame(render);
     };
-    raf = requestAnimationFrame(render);
+
+    if (!paused) raf = requestAnimationFrame(render);
 
     // ── Context loss recovery ───────────────────────────────────────────
-    const onLost = (e: Event) => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); };
-    const onRestored = () => { lost = false; raf = requestAnimationFrame(render); };
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      lost = true;
+      cancelAnimationFrame(raf);
+    };
+    const onRestored = () => {
+      lost = false;
+      if (!paused) raf = requestAnimationFrame(render);
+    };
     canvas.addEventListener("webglcontextlost",     onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
 
     return () => {
       cancelAnimationFrame(raf);
+      themeObserver.disconnect();
       window.removeEventListener("resize",  resize);
       window.removeEventListener("scroll",  onScroll);
       canvas.removeEventListener("webglcontextlost",     onLost);

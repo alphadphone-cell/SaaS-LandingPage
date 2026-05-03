@@ -5,9 +5,12 @@ import { Button } from "@/components/ui/button";
 import { ScrollScene3D } from "@/components/landing/ScrollScene3D";
 import { MagneticButton } from "@/components/landing/MagneticButton";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
+import { useTheme } from "@/components/theme-provider";
 
 export function Hero() {
   const scrollProgress = useRef(0);
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
 
   useEffect(() => {
     const section = document.getElementById("hero-section");
@@ -43,12 +46,13 @@ export function Hero() {
         videoSrc="/videos/3d_wireframe_bg.mp4"
       />
 
-      {/* Dark gradient veil — keeps text readable over 3D */}
+      {/* Gradient veil — dark mode: deep dark; light mode: soft white fade */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background:
-            "radial-gradient(ellipse 80% 60% at 50% 40%, transparent 0%, rgba(8,6,24,0.5) 60%, rgba(8,6,24,0.85) 100%)",
+          background: isDark
+            ? "radial-gradient(ellipse 80% 60% at 50% 40%, transparent 0%, rgba(8,6,24,0.5) 60%, rgba(8,6,24,0.85) 100%)"
+            : "radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,255,255,0.0) 0%, rgba(248,248,255,0.6) 60%, rgba(245,245,255,0.92) 100%)",
           zIndex: 1,
         }}
       />
