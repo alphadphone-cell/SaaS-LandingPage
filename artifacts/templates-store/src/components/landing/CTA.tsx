@@ -5,88 +5,145 @@ import { ArrowRight, Lock, ShieldCheck, Download } from "lucide-react";
 
 export function CTA() {
   return (
-    <section className="py-32 relative overflow-hidden bg-background">
-      <div className="absolute inset-0 bg-primary/5"></div>
-      <div className="hero-glow opacity-50 top-1/2 -translate-y-1/2" />
-      
-      <div className="container mx-auto px-4 md:px-6 relative z-10">
+    <section className="py-32 relative overflow-hidden">
+      {/* AI-generated video background */}
+      <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+        style={{ zIndex: 0 }}
+      >
+        <source src="/videos/section_bg_glass.mp4" type="video/mp4" />
+      </video>
+
+      {/* Dark overlay gradient */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(135deg, hsl(var(--background)/0.92) 0%, hsl(var(--background)/0.75) 50%, hsl(var(--background)/0.92) 100%)",
+          zIndex: 1,
+        }}
+      />
+
+      <div className="container mx-auto px-4 md:px-6 relative" style={{ zIndex: 10 }}>
+        {/* Main CTA card with animated border */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="max-w-5xl mx-auto bg-card rounded-[2.5rem] p-1 text-center shadow-2xl relative overflow-hidden cta-border"
+          className="max-w-4xl mx-auto rounded-3xl p-px cta-border shadow-2xl"
         >
-          <div className="bg-card/95 backdrop-blur-xl rounded-[2.4rem] p-8 md:p-16 lg:p-20 relative h-full flex flex-col items-center justify-center overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none"></div>
-            
-            <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-bold uppercase tracking-widest mb-8 relative z-10">
-              Limited Time Offer
-            </div>
+          <div className="bg-card/90 backdrop-blur-xl rounded-3xl p-8 md:p-16 text-center relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-b from-primary/8 to-secondary/5 pointer-events-none" />
 
-            <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tighter relative z-10 max-w-3xl leading-[1.1]">
-              Stop organizing. <br />
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold uppercase tracking-widest mb-6"
+            >
+              423 people bought this week
+            </motion.div>
+
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+              className="text-3xl md:text-5xl font-black tracking-tighter mb-6 relative z-10"
+            >
+              Stop organizing.{" "}
+              <br className="hidden md:block" />
               <span className="text-gradient">Start executing.</span>
-            </h2>
-            
-            <p className="text-xl md:text-2xl text-muted-foreground mb-10 max-w-2xl mx-auto relative z-10 font-medium">
-              Join 423 people who bought this week and finally got their systems under control.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-xl mx-auto relative z-10 mb-10">
-              <Button size="lg" className="w-full sm:w-1/2 h-16 text-lg rounded-2xl glow-effect bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-lg">
-                Get Bundle $99
-              </Button>
-              <Button size="lg" variant="ghost" className="w-full sm:w-1/2 h-16 text-lg rounded-2xl border-2 border-border hover:bg-muted font-bold transition-all">
-                Browse Templates
+            </motion.h2>
+
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto relative z-10"
+            >
+              Join 10,000+ top performers who use Flowkit to manage their life, track their
+              habits, and do their best work.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10"
+            >
+              <Button
+                size="lg"
+                className="w-full sm:w-auto h-14 px-10 text-lg rounded-full glow-effect bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
+              >
+                Get The Bundle — $99
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
-            </div>
+              <Button
+                size="lg"
+                variant="ghost"
+                className="w-full sm:w-auto h-14 px-8 text-base rounded-full hover:bg-muted/60"
+                onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                Browse Templates
+              </Button>
+            </motion.div>
 
-            {/* Trust Badges */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12 text-sm text-muted-foreground font-medium relative z-10 border-t border-border/50 pt-8 mt-4 w-full">
+            {/* Trust badges */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.35 }}
+              className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground relative z-10"
+            >
               <div className="flex items-center gap-2">
-                <Lock className="w-5 h-5 text-secondary" />
+                <Lock className="w-4 h-4 text-primary" />
                 <span>Secure checkout</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-secondary" />
+                <ShieldCheck className="w-4 h-4 text-primary" />
                 <span>30-day guarantee</span>
               </div>
               <div className="flex items-center gap-2">
-                <Download className="w-5 h-5 text-secondary" />
+                <Download className="w-4 h-4 text-primary" />
                 <span>Instant access</span>
               </div>
-            </div>
+            </motion.div>
           </div>
         </motion.div>
-        
-        {/* Email Capture for Freebie */}
+
+        {/* Email capture */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="max-w-md mx-auto mt-24 text-center glass-panel p-8 rounded-3xl"
+          className="max-w-md mx-auto mt-20 text-center"
         >
-          <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-             <span className="text-xl">🎁</span>
-          </div>
-          <h3 className="font-bold text-2xl mb-2">Not ready to buy?</h3>
-          <p className="text-muted-foreground mb-6">Join 45,000+ subscribers and get a free mini-dashboard template.</p>
-          
-          <form className="flex flex-col gap-3 relative" onSubmit={(e) => e.preventDefault()}>
-            <div className="relative group">
-              <div className="absolute inset-0 rounded-xl bg-primary/20 blur-md opacity-0 group-focus-within:opacity-100 transition-opacity duration-300"></div>
-              <Input 
-                type="email" 
-                placeholder="Enter your email address" 
-                className="relative rounded-xl h-14 bg-background border-border/50 focus-visible:ring-primary/50 transition-all text-base px-4 w-full"
-                required
-              />
-            </div>
-            <Button type="submit" className="rounded-xl h-14 w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 font-bold text-base shadow-md">
-              Get Free Template
+          <h3 className="font-semibold text-lg mb-2">Not ready to buy?</h3>
+          <p className="text-muted-foreground text-sm mb-6">
+            Join our newsletter and get a free mini-dashboard template.
+          </p>
+          <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
+            <Input
+              type="email"
+              placeholder="Enter your email"
+              className="rounded-full h-12 bg-background/60 focus-visible:ring-primary/70 transition-all border-border/50 focus-visible:shadow-[0_0_20px_hsl(var(--primary)/0.3)]"
+            />
+            <Button
+              type="submit"
+              className="rounded-full h-12 px-6 bg-secondary text-secondary-foreground hover:bg-secondary/90 shrink-0"
+            >
+              Subscribe
             </Button>
           </form>
         </motion.div>
