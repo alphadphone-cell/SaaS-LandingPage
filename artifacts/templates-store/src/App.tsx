@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CartProvider } from "@/context/cart-context";
+import { WaitlistProvider } from "@/context/waitlist-context";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import NotFound from "@/pages/not-found";
 import LandingPage from "@/pages/LandingPage";
@@ -24,12 +25,14 @@ function App() {
     <ThemeProvider defaultTheme="dark" storageKey="flowkit-theme">
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <CartProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
-            </WouterRouter>
-            <CartDrawer />
-          </CartProvider>
+          <WaitlistProvider>
+            <CartProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                <Router />
+              </WouterRouter>
+              <CartDrawer />
+            </CartProvider>
+          </WaitlistProvider>
           <Toaster />
         </TooltipProvider>
       </QueryClientProvider>

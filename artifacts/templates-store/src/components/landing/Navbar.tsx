@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Moon, Sun, Menu, X, Layers, ShoppingCart } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { useCart } from "@/context/cart-context";
+import { useWaitlist } from "@/context/waitlist-context";
 import { Button } from "@/components/ui/button";
 
 export function Navbar() {
@@ -11,6 +12,7 @@ export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const { totalItems, openCart } = useCart();
+  const { openWaitlist } = useWaitlist();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -91,7 +93,7 @@ export function Navbar() {
               </button>
 
               <Button
-                onClick={openCart}
+                onClick={() => openWaitlist("navbar")}
                 className="rounded-full px-6 font-medium glow-effect bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 Get Access
@@ -165,7 +167,7 @@ export function Navbar() {
               ))}
               <Button
                 className="w-full mt-4 rounded-full bg-primary text-primary-foreground"
-                onClick={openCart}
+                onClick={() => { openWaitlist("navbar-mobile"); setIsMobileMenuOpen(false); }}
               >
                 Get Access Now
               </Button>

@@ -8,3 +8,63 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  tool: string;
+  image: string;
+  accentRgb: string;
+  features: string[];
+  active: boolean;
+}
+
+export interface JoinWaitlistInput {
+  email: string;
+  name?: string;
+  source?: string;
+}
+
+export interface WaitlistEntry {
+  id: number;
+  email: string;
+  name?: string | null;
+  source?: string | null;
+  createdAt: string;
+}
+
+export interface OrderItemInput {
+  productId: string;
+  /** @minimum 1 */
+  quantity: number;
+}
+
+export interface CreateOrderInput {
+  email: string;
+  /** @minItems 1 */
+  items: OrderItemInput[];
+}
+
+export interface OrderItem {
+  id: number;
+  orderId: string;
+  productId: string;
+  quantity: number;
+  price: number;
+}
+
+export interface Order {
+  id: string;
+  email: string;
+  total: number;
+  status: string;
+  createdAt: string;
+  items: OrderItem[];
+}
+
+export interface ErrorResponse {
+  error: string;
+  message: string;
+}

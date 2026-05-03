@@ -14,3 +14,71 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns all active products in the catalog
+ * @summary List active products
+ */
+export const ListProductsResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string(),
+  price: zod.number(),
+  tool: zod.string(),
+  image: zod.string(),
+  accentRgb: zod.string(),
+  features: zod.array(zod.string()),
+  active: zod.boolean(),
+});
+export const ListProductsResponse = zod.array(ListProductsResponseItem);
+
+/**
+ * @summary Join the waitlist
+ */
+export const joinWaitlistBodySourceDefault = `hero`;
+
+export const JoinWaitlistBody = zod.object({
+  email: zod.string().email(),
+  name: zod.string().optional(),
+  source: zod.string().default(joinWaitlistBodySourceDefault),
+});
+
+/**
+ * @summary Create an order
+ */
+
+export const CreateOrderBody = zod.object({
+  email: zod.string().email(),
+  items: zod
+    .array(
+      zod.object({
+        productId: zod.string(),
+        quantity: zod.number().min(1),
+      }),
+    )
+    .min(1),
+});
+
+/**
+ * @summary Get an order by ID
+ */
+export const GetOrderParams = zod.object({
+  orderId: zod.coerce.string(),
+});
+
+export const GetOrderResponse = zod.object({
+  id: zod.string(),
+  email: zod.string(),
+  total: zod.number(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      orderId: zod.string(),
+      productId: zod.string(),
+      quantity: zod.number(),
+      price: zod.number(),
+    }),
+  ),
+});

@@ -1,11 +1,41 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, Lock, ShieldCheck, Download } from "lucide-react";
+import { ArrowRight, Lock, ShieldCheck, Download, Loader2, CheckCircle2 } from "lucide-react";
 import { MagneticButton } from "@/components/landing/MagneticButton";
 import { LiquidButton, MetalButton } from "@/components/ui/liquid-glass-button";
+import { useWaitlist } from "@/context/waitlist-context";
+import { useJoinWaitlist } from "@workspace/api-client-react";
 
 export function CTA() {
+  const { openWaitlist } = useWaitlist();
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const { mutate: joinWaitlist, isPending } = useJoinWaitlist({
+    mutation: {
+      onSuccess: () => {
+        setSubscribed(true);
+        setErrorMsg(null);
+      },
+      onError: (err: unknown) => {
+        const message =
+          (err as { data?: { message?: string } })?.data?.message ??
+          "Something went wrong. Please try again.";
+        setErrorMsg(message);
+      },
+    },
+  });
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || isPending) return;
+    setErrorMsg(null);
+    joinWaitlist({ data: { email, source: "cta-section" } });
+  };
+
   return (
     <section className="py-32 relative overflow-hidden bg-background dark:bg-transparent">
       {/* AI-generated video background */}
@@ -83,7 +113,10 @@ export function CTA() {
               className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10"
             >
               <MagneticButton strength={26} radius={100}>
-                <MetalButton variant="primary" onClick={() => document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" })}>
+                <MetalButton
+                  variant="primary"
+                  onClick={() => document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" })}
+                >
                   Get The Bundle — $99
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </MetalButton>
@@ -123,7 +156,7 @@ export function CTA() {
           </div>
         </motion.div>
 
-        {/* Email capture */}
+        {/* Email capture — wired to waitlist API */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -135,19 +168,67 @@ export function CTA() {
           <p className="text-muted-foreground text-sm mb-6">
             Join our newsletter and get a free mini-dashboard template.
           </p>
-          <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
-            <Input
-              type="email"
-              placeholder="Enter your email"
-              className="rounded-full h-12 bg-background/60 focus-visible:ring-primary/70 transition-all border-border/50 focus-visible:shadow-[0_0_20px_hsl(var(--primary)/0.3)]"
-            />
-            <Button
-              type="submit"
-              className="rounded-full h-12 px-6 bg-secondary text-secondary-foreground hover:bg-secondary/90 shrink-0"
-            >
-              Subscribe
-            </Button>
-          </form>
+
+          <AnimatePresence mode="wait">
+            {subscribed ? (
+              <motion.div
+                key="subscribed"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center justify-center gap-2 text-emerald-500 font-semibold py-3"
+              >
+                <CheckCircle2 className="w-5 h-5" />
+                You're on the list! Check your inbox.
+              </motion.div>
+            ) : (
+              <motion.form
+                key="form"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                onSubmit={handleSubscribe}
+                className="flex flex-col gap-2"
+              >
+                <div className="flex gap-2">
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your email"
+                    required
+                    disabled={isPending}
+                    className="rounded-full h-12 bg-background/60 focus-visible:ring-primary/70 transition-all border-border/50 focus-visible:shadow-[0_0_20px_hsl(var(--primary)/0.3)]"
+                  />
+                  <Button
+                    type="submit"
+                    disabled={isPending || !email}
+                    className="rounded-full h-12 px-6 bg-secondary text-secondary-foreground hover:bg-secondary/90 shrink-0 gap-2"
+                  >
+                    {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Subscribe"}
+                  </Button>
+                </div>
+                {errorMsg && (
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className={`text-xs px-3 py-1.5 rounded-full ${
+                      errorMsg.includes("already")
+                        ? "text-amber-600 bg-amber-500/10"
+                        : "text-destructive bg-destructive/10"
+                    }`}
+                  >
+                    {errorMsg}
+                  </motion.p>
+                )}
+              </motion.form>
+            )}
+          </AnimatePresence>
+
+          <button
+            onClick={() => openWaitlist("cta-section")}
+            className="mt-4 text-xs text-muted-foreground/60 hover:text-muted-foreground underline underline-offset-2 transition-colors"
+          >
+            Get early access + 20% off instead →
+          </button>
         </motion.div>
       </div>
     </section>

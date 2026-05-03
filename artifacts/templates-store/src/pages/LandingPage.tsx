@@ -12,17 +12,17 @@ import { LogoMarquee } from "@/components/landing/LogoMarquee";
 import { Stats } from "@/components/landing/Stats";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { ShaderBackground } from "@/components/landing/ShaderBackground";
+import { WaitlistModal } from "@/components/landing/WaitlistModal";
+import { useWaitlist } from "@/context/waitlist-context";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 
-export default function LandingPage() {
+function LandingContent() {
   useSmoothScroll();
+  const { isOpen, source, closeWaitlist } = useWaitlist();
 
   return (
     <>
-      {/* Shader canvas at z-index:0 fixed behind all content */}
       <ShaderBackground />
-
-      {/* Page content elevated above canvas */}
       <div className="relative min-h-screen text-foreground font-sans selection:bg-primary/30" style={{ zIndex: 1 }}>
         <CustomCursor />
         <Navbar />
@@ -40,6 +40,11 @@ export default function LandingPage() {
         </main>
         <Footer />
       </div>
+      <WaitlistModal isOpen={isOpen} onClose={closeWaitlist} source={source} />
     </>
   );
+}
+
+export default function LandingPage() {
+  return <LandingContent />;
 }
