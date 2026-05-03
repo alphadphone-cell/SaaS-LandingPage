@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "b_JgqTkEu3fX6dIWQc0sD"
+uri = "file://artifacts/templates-store/public/images/products/life-os.png"
+type = "image"
+title = "notion life os dashboard purple"
+
+[[generated]]
+id = "iF1DWOPlHYMfeEitBvhaT"
+uri = "file://artifacts/templates-store/public/images/products/habit-tracker.png"
+type = "image"
+title = "habit tracker green heatmap dashboard"
+
+[[generated]]
+id = "eo8JMKaC7gCnba3oxlhBd"
+uri = "file://artifacts/templates-store/public/images/products/mood-journal.png"
+type = "image"
+title = "mood journal amber warm interface"
+
+[[generated]]
+id = "nNiWYBETfP_Hui1Du0oWx"
+uri = "file://artifacts/templates-store/public/images/products/focus-dashboard.png"
+type = "image"
+title = "focus dashboard rose red productivity"
