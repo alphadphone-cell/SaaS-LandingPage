@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Moon, Sun, Menu, X, Layers } from "lucide-react";
+import { Moon, Sun, Menu, X, Layers, ShoppingCart } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
+import { useCart } from "@/context/cart-context";
 import { Button } from "@/components/ui/button";
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, setTheme } = useTheme();
+  const { totalItems, openCart } = useCart();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -39,9 +39,7 @@ export function Navbar() {
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
               <Layers className="w-5 h-5 text-primary" />
             </div>
-            <span className="font-display font-bold text-xl tracking-tight">
-              Flowkit
-            </span>
+            <span className="font-display font-bold text-xl tracking-tight">Flowkit</span>
           </Link>
 
           {/* Desktop Nav */}
@@ -59,45 +57,87 @@ export function Navbar() {
               ))}
             </ul>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
+              {/* Theme toggle */}
               <button
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                 className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-full hover:bg-muted"
                 aria-label="Toggle theme"
               >
-                {theme === "dark" ? (
-                  <Sun className="w-5 h-5" />
-                ) : (
-                  <Moon className="w-5 h-5" />
-                )}
+                {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
-              <Button className="rounded-full px-6 font-medium glow-effect bg-primary text-primary-foreground hover:bg-primary/90">
+
+              {/* Cart button */}
+              <button
+                onClick={openCart}
+                aria-label={`Open cart — ${totalItems} item${totalItems !== 1 ? "s" : ""}`}
+                className="relative p-2 text-muted-foreground hover:text-foreground transition-colors rounded-full hover:bg-muted"
+              >
+                <ShoppingCart className="w-5 h-5" />
+                <AnimatePresence>
+                  {totalItems > 0 && (
+                    <motion.span
+                      key={totalItems}
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                      className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"
+                    >
+                      {totalItems}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </button>
+
+              <Button
+                onClick={openCart}
+                className="rounded-full px-6 font-medium glow-effect bg-primary text-primary-foreground hover:bg-primary/90"
+              >
                 Get Access
               </Button>
             </div>
           </nav>
 
-          {/* Mobile Toggle */}
-          <div className="flex items-center gap-4 md:hidden">
+          {/* Mobile right-side actions */}
+          <div className="flex items-center gap-2 md:hidden">
             <button
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               className="p-2 text-muted-foreground"
+              aria-label="Toggle theme"
             >
-              {theme === "dark" ? (
-                <Sun className="w-5 h-5" />
-              ) : (
-                <Moon className="w-5 h-5" />
-              )}
+              {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
+
+            {/* Mobile cart */}
+            <button
+              onClick={openCart}
+              aria-label="Open cart"
+              className="relative p-2 text-muted-foreground"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              <AnimatePresence>
+                {totalItems > 0 && (
+                  <motion.span
+                    key={totalItems}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                    className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center px-1"
+                  >
+                    {totalItems}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="p-2 text-foreground"
+              aria-label="Toggle mobile menu"
             >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
+              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
@@ -123,7 +163,10 @@ export function Navbar() {
                   {link.name}
                 </a>
               ))}
-              <Button className="w-full mt-4 rounded-full bg-primary text-primary-foreground">
+              <Button
+                className="w-full mt-4 rounded-full bg-primary text-primary-foreground"
+                onClick={openCart}
+              >
                 Get Access Now
               </Button>
             </div>

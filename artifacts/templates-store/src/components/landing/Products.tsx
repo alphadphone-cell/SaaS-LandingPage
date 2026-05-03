@@ -1,8 +1,9 @@
 import { useState, useRef } from "react";
 import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Calendar, Layers, Activity, Target } from "lucide-react";
+import { ArrowRight, Calendar, Layers, Activity, Target, ShoppingCart, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/context/cart-context";
 
 // ─── Product data ──────────────────────────────────────────────────────────────
 
@@ -14,6 +15,7 @@ const products = [
     description: "The ultimate all-in-one life management system. Track goals, projects, tasks, and resources in one connected workspace.",
     features: ["PARA Method integration", "Daily & Weekly reviews", "Project management", "Resource library"],
     price: "$49",
+    numericPrice: 49,
     accent: "bg-violet-500",
     accentRgb: "139,92,246",
     glowColor: "rgba(139,92,246,0.45)",
@@ -27,6 +29,7 @@ const products = [
     description: "A wildly powerful Google Sheets tracker with automated analytics, streak calculation, and beautiful heatmap charts.",
     features: ["Automated dashboards", "Heatmap visualizations", "Mobile-friendly input", "Yearly overview"],
     price: "$29",
+    numericPrice: 29,
     accent: "bg-emerald-500",
     accentRgb: "16,185,129",
     glowColor: "rgba(16,185,129,0.40)",
@@ -40,6 +43,7 @@ const products = [
     description: "Understand your mental state. A daily journal with guided reflection prompts and energy level correlation.",
     features: ["Daily prompts", "Energy vs Mood charts", "Trigger tracking", "Weekly summaries"],
     price: "$24",
+    numericPrice: 24,
     accent: "bg-amber-500",
     accentRgb: "245,158,11",
     glowColor: "rgba(245,158,11,0.40)",
@@ -53,6 +57,7 @@ const products = [
     description: "Your productivity command center. Time blocking, priority matrix, and deep work timers built right in.",
     features: ["Eisenhower matrix", "Pomodoro tracker", "Time blocking schedule", "Distraction log"],
     price: "$39",
+    numericPrice: 39,
     accent: "bg-rose-500",
     accentRgb: "244,63,94",
     glowColor: "rgba(244,63,94,0.40)",
@@ -261,6 +266,21 @@ function Product3DCard({ image, name, accentRgb, glowColor }: Product3DCardProps
 // ─── Section ───────────────────────────────────────────────────────────────────
 
 export function Products() {
+  const { addItem, isInCart } = useCart();
+  const [justAdded, setJustAdded] = useState<string | null>(null);
+
+  const handleAdd = (product: typeof products[0]) => {
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.numericPrice,
+      image: product.image,
+      accentRgb: product.accentRgb,
+    });
+    setJustAdded(product.id);
+    setTimeout(() => setJustAdded(null), 1800);
+  };
+
   return (
     <section id="products" className="py-24 relative overflow-hidden bg-background dark:bg-transparent">
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.03]" />
@@ -342,12 +362,34 @@ export function Products() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 mt-auto">
-                    <Button
-                      size="lg"
-                      className={`rounded-xl px-8 font-semibold text-white ${product.accent} hover:opacity-90 transition-opacity`}
-                    >
-                      Get for {product.price}
-                    </Button>
+                    {(() => {
+                      const added = justAdded === product.id || isInCart(product.id);
+                      return (
+                        <motion.div whileTap={{ scale: 0.96 }}>
+                          <Button
+                            size="lg"
+                            onClick={() => handleAdd(product)}
+                            className={`rounded-xl px-8 font-semibold text-white gap-2 transition-all duration-300 ${
+                              added
+                                ? "bg-emerald-500 hover:bg-emerald-500"
+                                : `${product.accent} hover:opacity-90`
+                            }`}
+                          >
+                            {added ? (
+                              <>
+                                <CheckCircle2 className="w-5 h-5" />
+                                Added to Cart
+                              </>
+                            ) : (
+                              <>
+                                <ShoppingCart className="w-5 h-5" />
+                                Add to Cart · {product.price}
+                              </>
+                            )}
+                          </Button>
+                        </motion.div>
+                      );
+                    })()}
                     <Button
                       size="lg"
                       variant="outline"
