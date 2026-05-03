@@ -3,20 +3,70 @@ import { motion, useSpring, useMotionValue } from "framer-motion";
 
 type CursorState = "default" | "hover" | "click";
 
+const ROTATE_TEXT = "EXPLORE • FLOWKIT • EXPLORE • FLOWKIT • ";
+
+function RotatingText({ visible }: { visible: boolean }) {
+  const chars = ROTATE_TEXT.split("");
+  const radius = 28;
+  const total = chars.length;
+
+  return (
+    <motion.div
+      className="absolute inset-0 flex items-center justify-center"
+      initial={{ opacity: 0, rotate: 0 }}
+      animate={{
+        opacity: visible ? 1 : 0,
+        rotate: visible ? 360 : 0,
+      }}
+      transition={{
+        opacity: { duration: 0.2 },
+        rotate: { duration: 8, repeat: Infinity, ease: "linear" },
+      }}
+      style={{ width: 80, height: 80 }}
+    >
+      <svg width={80} height={80} viewBox="0 0 80 80">
+        {chars.map((char, i) => {
+          const angle = (i / total) * 2 * Math.PI - Math.PI / 2;
+          const x = 40 + radius * Math.cos(angle);
+          const y = 40 + radius * Math.sin(angle);
+          const rotate = (i / total) * 360;
+          return (
+            <text
+              key={i}
+              x={x}
+              y={y}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize="6.5"
+              fontWeight="600"
+              letterSpacing="0"
+              fill="hsl(38 92% 50%)"
+              transform={`rotate(${rotate}, ${x}, ${y})`}
+              style={{ fontFamily: "inherit" }}
+            >
+              {char}
+            </text>
+          );
+        })}
+      </svg>
+    </motion.div>
+  );
+}
+
 export function CustomCursor() {
   const [state, setState] = useState<CursorState>("default");
   const [visible, setVisible] = useState(false);
 
-  const rawX = useMotionValue(-100);
-  const rawY = useMotionValue(-100);
+  const rawX = useMotionValue(-200);
+  const rawY = useMotionValue(-200);
 
-  // Main dot — snappy, follows mouse exactly
-  const dotX = useSpring(rawX, { stiffness: 900, damping: 40, mass: 0.3 });
-  const dotY = useSpring(rawY, { stiffness: 900, damping: 40, mass: 0.3 });
+  // Spotlight circle — loose, dreamy lag
+  const spotX = useSpring(rawX, { stiffness: 90, damping: 18, mass: 1 });
+  const spotY = useSpring(rawY, { stiffness: 90, damping: 18, mass: 1 });
 
-  // Ring — lags behind for the trailing feel
-  const ringX = useSpring(rawX, { stiffness: 160, damping: 22, mass: 0.8 });
-  const ringY = useSpring(rawY, { stiffness: 160, damping: 22, mass: 0.8 });
+  // Crosshair dot — tight, precise
+  const dotX = useSpring(rawX, { stiffness: 800, damping: 38, mass: 0.25 });
+  const dotY = useSpring(rawY, { stiffness: 800, damping: 38, mass: 0.25 });
 
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -34,12 +84,9 @@ export function CustomCursor() {
         el.tagName === "BUTTON" ||
         el.tagName === "INPUT" ||
         el.tagName === "TEXTAREA" ||
-        el.tagName === "SELECT" ||
         el.closest("a") ||
         el.closest("button") ||
-        el.closest("[role='button']") ||
-        el.closest("input") ||
-        el.dataset.cursor === "hover";
+        el.closest("[role='button']");
       setState(interactive ? "hover" : "default");
     };
 
@@ -72,71 +119,66 @@ export function CustomCursor() {
 
   return (
     <>
-      {/* Outer trailing ring */}
+      {/* Spotlight blob — large, soft, trailing */}
       <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9999]"
-        style={{ x: ringX, y: ringY, translateX: "-50%", translateY: "-50%" }}
+        className="fixed top-0 left-0 pointer-events-none z-[9998]"
+        style={{
+          x: spotX,
+          y: spotY,
+          translateX: "-50%",
+          translateY: "-50%",
+        }}
       >
         <motion.div
           animate={{
-            width: isHover ? 44 : isClick ? 20 : 36,
-            height: isHover ? 44 : isClick ? 20 : 36,
-            opacity: isClick ? 0.4 : 0.7,
-            borderColor: isHover
-              ? "hsl(38 92% 50% / 0.8)"
-              : "hsl(262 83% 75% / 0.6)",
+            width: isHover ? 80 : isClick ? 48 : 56,
+            height: isHover ? 80 : isClick ? 48 : 56,
+            opacity: isClick ? 0.55 : 0.12,
           }}
-          transition={{ type: "spring", stiffness: 300, damping: 24 }}
+          transition={{ type: "spring", stiffness: 200, damping: 22 }}
           style={{
             borderRadius: "50%",
-            border: "1.5px solid",
-            backdropFilter: "blur(0px)",
+            background: isHover
+              ? "radial-gradient(circle, hsl(38 92% 50%), transparent 70%)"
+              : "radial-gradient(circle, hsl(262 83% 70%), transparent 70%)",
           }}
         />
+        {/* Rotating text ring — appears on hover */}
+        <div
+          className="absolute"
+          style={{
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+          }}
+        >
+          <RotatingText visible={isHover} />
+        </div>
       </motion.div>
 
-      {/* Inner dot */}
+      {/* Precise crosshair dot */}
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[9999]"
-        style={{ x: dotX, y: dotY, translateX: "-50%", translateY: "-50%" }}
+        style={{
+          x: dotX,
+          y: dotY,
+          translateX: "-50%",
+          translateY: "-50%",
+        }}
       >
         <motion.div
           animate={{
-            width: isHover ? 6 : isClick ? 10 : 5,
-            height: isHover ? 6 : isClick ? 10 : 5,
-            opacity: isClick ? 0.6 : 1,
-            backgroundColor: isHover
-              ? "hsl(38 92% 50%)"
-              : "hsl(262 83% 78%)",
-            boxShadow: isHover
-              ? "0 0 12px 2px hsl(38 92% 50% / 0.6)"
-              : "0 0 8px 1px hsl(262 83% 78% / 0.5)",
+            width: isHover ? 4 : isClick ? 8 : 4,
+            height: isHover ? 4 : isClick ? 8 : 4,
+            opacity: isHover ? 0 : 1,
+            backgroundColor: isClick
+              ? "hsl(38 92% 60%)"
+              : "hsl(0 0% 100%)",
           }}
           transition={{ type: "spring", stiffness: 500, damping: 28 }}
           style={{ borderRadius: "50%" }}
         />
       </motion.div>
-
-      {/* Hover label ghost ring (subtle second ring on hover) */}
-      {isHover && (
-        <motion.div
-          className="fixed top-0 left-0 pointer-events-none z-[9998]"
-          style={{ x: ringX, y: ringY, translateX: "-50%", translateY: "-50%" }}
-          initial={{ width: 56, height: 56, opacity: 0 }}
-          animate={{ width: 64, height: 64, opacity: 0.18 }}
-          exit={{ opacity: 0 }}
-          transition={{ type: "spring", stiffness: 200, damping: 20 }}
-        >
-          <div
-            style={{
-              width: "100%",
-              height: "100%",
-              borderRadius: "50%",
-              border: "1px solid hsl(38 92% 50% / 0.5)",
-            }}
-          />
-        </motion.div>
-      )}
     </>
   );
 }
