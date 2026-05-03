@@ -43,7 +43,7 @@ const features = [
 
 export function Features() {
   return (
-    <section id="features" className="py-24 relative overflow-hidden bg-background">
+    <section id="features" className="py-24 relative overflow-hidden">
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]"></div>
       
       <div className="container mx-auto px-4 md:px-6 relative z-10">

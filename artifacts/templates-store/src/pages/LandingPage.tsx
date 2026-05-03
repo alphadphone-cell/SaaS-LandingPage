@@ -11,25 +11,35 @@ import { CustomCursor } from "@/components/landing/CustomCursor";
 import { LogoMarquee } from "@/components/landing/LogoMarquee";
 import { Stats } from "@/components/landing/Stats";
 import { HowItWorks } from "@/components/landing/HowItWorks";
+import { ShaderBackground } from "@/components/landing/ShaderBackground";
+import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 
 export default function LandingPage() {
+  useSmoothScroll();
+
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary/30 relative">
-      <CustomCursor />
-      <Navbar />
-      <main>
-        <Hero />
-        <LogoMarquee />
-        <HowItWorks />
-        <Products />
-        <Features />
-        <Pricing />
-        <Testimonials />
-        <Stats />
-        <FAQ />
-        <CTA />
-      </main>
-      <Footer />
-    </div>
+    <>
+      {/* Shader canvas at z-index:0 fixed behind all content */}
+      <ShaderBackground />
+
+      {/* Page content elevated above canvas */}
+      <div className="relative min-h-screen text-foreground font-sans selection:bg-primary/30" style={{ zIndex: 1 }}>
+        <CustomCursor />
+        <Navbar />
+        <main>
+          <Hero />
+          <LogoMarquee />
+          <HowItWorks />
+          <Products />
+          <Features />
+          <Pricing />
+          <Testimonials />
+          <Stats />
+          <FAQ />
+          <CTA />
+        </main>
+        <Footer />
+      </div>
+    </>
   );
 }

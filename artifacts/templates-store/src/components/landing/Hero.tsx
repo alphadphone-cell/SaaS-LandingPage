@@ -23,7 +23,7 @@ export function Hero() {
   return (
     <section
       id="hero-section"
-      className="relative min-h-screen flex items-center justify-center pt-32 pb-24 overflow-hidden bg-background"
+      className="relative min-h-screen flex items-center justify-center pt-32 pb-24 overflow-hidden"
     >
       {/* AI-Generated Video background (subtle, behind 3D) */}
       <video
@@ -48,7 +48,7 @@ export function Hero() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 50% 40%, transparent 0%, hsl(var(--background) / 0.55) 60%, hsl(var(--background)) 100%)",
+            "radial-gradient(ellipse 80% 60% at 50% 40%, transparent 0%, rgba(8,6,24,0.5) 60%, rgba(8,6,24,0.85) 100%)",
           zIndex: 1,
         }}
       />
